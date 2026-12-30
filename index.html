@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>คืนข้ามปี 2027 • บ้านใครบ้านมันแต่เคาท์ดาวน์พร้อมกัน</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: IBM Plex Sans Thai, Kanit & Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#070B18',
+            indigoSky: '#111938',
+            sparkGold: '#F5C16C',
+            warmCoral: '#FF7A59',
+            softCyan: '#5CE1E6',
+            creamPaper: '#FCF8F0',
+          },
+          fontFamily: {
+            thai: ['"IBM Plex Sans Thai"', 'sans-serif'],
+            display: ['"Kanit"', '"IBM Plex Sans Thai"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% -10%, #1F2B5E 0%, #0D1430 45%, #060914 100%);
+      color: #F4F7FF;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    /* Prevent iOS zoom on inputs */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    /* Fullscreen interactive night sky canvas */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      touch-action: manipulation;
+    }
+
+    /* Glassmorphism surface */
+    .glass-card {
+      background: rgba(15, 22, 48, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Subtle Aurora glow */
+    @keyframes auroraShift {
+      0%, 100% { transform: translateX(-6%) scaleY(1); opacity: 0.35; }
+      50% { transform: translateX(6%) scaleY(1.12); opacity: 0.55; }
+    }
+    .aurora-glow {
+      animation: auroraShift 12s ease-in-out infinite;
+    }
+
+    /* Starlight bridge dashed flow */
+    @keyframes starFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .bridge-dash {
+      stroke-dasharray: 6 6;
+      animation: starFlow 2.2s linear infinite;
+    }
+
+    /* Roof sign bounce animation on update */
+    @keyframes roofPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.14) translateY(-4px); }
+      60% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .roof-pop {
+      animation: roofPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Warm window glow */
+    @keyframes winPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(245, 193, 108, 0.55)); }
+      50% { filter: drop-shadow(0 0 16px rgba(245, 193, 108, 0.92)); }
+    }
+    .win-glow {
+      animation: winPulse 3.4s ease-in-out infinite;
+    }
+
+    /* Final 10s pulse */
+    @keyframes hypeBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+    .animate-hype {
+      animation: hypeBeat 0.52s ease-in-out infinite;
+    }
+
+    /* Glowing receipt ready button */
+    @keyframes goldRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 193, 108, 0.55), 0 8px 24px rgba(245, 193, 108, 0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 193, 108, 0), 0 8px 28px rgba(245, 193, 108, 0.5); }
+    }
+    .receipt-glow {
+      animation: goldRing 1.8s ease-in-out infinite;
+    }
+
+    /* Flying reaction avatar layer */
+    #flying-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 30;
+    }
+
+    .flying-token {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 2.5px solid #F5C16C;
+      background: #141E42;
+      box-shadow: 0 0 20px rgba(245, 193, 108, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 24px;
+      transform: translate(-50%, -50%);
+      will-change: left, top, transform, opacity;
+    }
+
+    /* Toast center clink */
+    @keyframes clinkLeft {
+      0% { transform: translateX(-56px) rotate(-22deg) scale(0.8); opacity: 0; }
+      45% { transform: translateX(-4px) rotate(12deg) scale(1.18); opacity: 1; }
+      65% { transform: translateX(-10px) rotate(-6deg) scale(1.05); opacity: 1; }
+      100% { transform: translateX(-38px) rotate(-18deg) scale(0.85); opacity: 0; }
+    }
+    @keyframes clinkRight {
+      0% { transform: translateX(56px) rotate(22deg) scale(0.8); opacity: 0; }
+      45% { transform: translateX(4px) rotate(-12deg) scale(1.18); opacity: 1; }
+      65% { transform: translateX(10px) rotate(6deg) scale(1.05); opacity: 1; }
+      100% { transform: translateX(38px) rotate(18deg) scale(0.85); opacity: 0; }
+    }
+    .anim-clink-l { animation: clinkLeft 1.15s ease-out forwards; }
+    .anim-clink-r { animation: clinkRight 1.15s ease-out forwards; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 9999px; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-pb {
+      padding-bottom: max(2.25rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="safe-pb">
+
+  <!-- Fullscreen Starry Sky & Fireworks Canvas -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Subtle Aurora Horizon Glow -->
+  <div class="fixed inset-x-0 top-0 h-72 pointer-events-none z-0 overflow-hidden">
+    <div class="aurora-glow w-[130%] -ml-[15%] h-full bg-gradient-to-b from-softCyan/15 via-sparkGold/8 to-transparent blur-3xl"></div>
+  </div>
+
+  <!-- Center Clink Emoji Overlay -->
+  <div id="clink-overlay" class="fixed inset-0 pointer-events-none z-50 hidden items-center justify-center">
+    <div class="flex items-center justify-center text-7xl sm:text-8xl drop-shadow-[0_0_24px_rgba(245,193,108,0.85)]">
+      <span id="clink-emoji-l" class="inline-block">🥂</span>
+      <span id="clink-emoji-r" class="inline-block -ml-5">🥂</span>
+    </div>
+  </div>
+
+  <!-- Hidden file input for funny face avatar upload -->
+  <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileSelect(event)" />
+
+  <!-- Hidden file input for local-only MP3/Audio file -->
+  <input id="local-audio-input" type="file" accept="audio/*" class="hidden" onchange="handleLocalAudioSelect(event)" />
+
+  <!-- Main Mobile-First Container -->
+  <div class="relative z-10 w-full max-w-md mx-auto px-3.5 pt-3 space-y-3.5">
+
+    <!-- ==================== 1. COMPACT HEADER BAR ==================== -->
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-base leading-none text-white truncate">
+            คืนข้ามปี <span class="text-sparkGold font-mono">2027</span>
+          </h1>
+          <button onclick="openRoomModal()" class="mt-1 glass-pill rounded-full px-2.5 py-0.5 flex items-center gap-1.5 text-[11px] font-medium hover:bg-white/15 active:scale-95 transition">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="header-room-code" class="font-mono font-bold text-sparkGold">3M2027</span>
+            <span id="sync-status-label" class="text-white/70 text-[10px]">Local</span>
+            <span class="text-white/40 text-[9px]">▾</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Icon Buttons: Audio Mixer & Preview 2027 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="audio-panel-btn" onclick="toggleAudioPanel()" class="glass-pill rounded-full px-2.5 h-9 flex items-center gap-1 text-xs font-medium hover:bg-white/15 active:scale-95 transition" title="เสียงบรรยากาศ">
+          <span id="audio-btn-icon">🔇</span>
+          <span id="audio-btn-label" class="text-[11px] hidden sm:inline">เสียง</span>
+        </button>
+
+        <button id="preview-toggle-btn" onclick="togglePreviewMode()" class="glass-pill rounded-full px-2.5 h-9 flex items-center gap-1 text-[11px] font-medium text-softCyan border-softCyan/30 hover:bg-softCyan/15 active:scale-95 transition" title="ทดสอบ 10 วิสุดท้าย">
+          <span>🧪</span>
+          <span id="preview-btn-text">Preview</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== COLLAPSIBLE AMBIENT AUDIO MIXER ==================== -->
+    <section id="audio-mixer-panel" class="glass-card rounded-2xl p-3.5 hidden space-y-3 border border-softCyan/25">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-bold text-white flex items-center gap-1.5">
+          <span>🎧</span>
+          <span>เสียงบรรยากาศคลอตอนดูดาว</span>
+        </div>
+        <button onclick="toggleAudioPanel()" class="text-[11px] text-white/50 hover:text-white px-2">ซ่อน ✕</button>
+      </div>
+
+      <!-- 4 Ambient Modes -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" onclick="setAmbientMode('off')" id="amb-off" class="amb-btn py-2 px-1 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+          <span class="text-base">🔇</span>
+          <span>ปิด</span>
+        </button>
+        <button type="button" onclick="setAmbientMode('fire')" id="amb-fire" class="amb-btn py-2 px-1 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+          <span class="text-base">🔥</span>
+          <span>กองไฟ</span>
+        </button>
+        <button type="button" onclick="setAmbientMode('rain')" id="amb-rain" class="amb-btn py-2 px-1 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+          <span class="text-base">🌧️</span>
+          <span>ฝนตก</span>
+        </button>
+        <button type="button" onclick="setAmbientMode('lofi')" id="amb-lofi" class="amb-btn py-2 px-1 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+          <span class="text-base">🎵</span>
+          <span>Lo-fi</span>
+        </button>
+      </div>
+
+      <!-- Volume Slider & SFX Toggle -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <div class="flex-1 flex items-center gap-2">
+          <span class="text-[11px] text-white/70 shrink-0">ความดัง</span>
+          <input id="ambient-volume" type="range" min="0" max="100" value="30" oninput="updateAmbientVolume(this.value)" class="w-full accent-sparkGold h-1.5 rounded-lg bg-white/15 cursor-pointer" />
+          <span id="ambient-vol-val" class="text-[10px] font-mono text-sparkGold w-8 text-right">30%</span>
+        </div>
+
+        <button type="button" onclick="toggleSFX()" id="sfx-toggle-btn" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-medium shrink-0">
+          SFX: เปิด
+        </button>
+      </div>
+
+      <!-- ==================== SHARED BACKGROUND MUSIC SECTION ==================== -->
+      <div class="border-t border-white/10 pt-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-sparkGold flex items-center gap-1.5">
+            <span>🎧</span>
+            <span>แปะเพลงพื้นหลัง (YouTube / Spotify / MP3)</span>
+          </div>
+          <span class="text-[9px] text-white/45 shrink-0">ซิงค์ทั้งห้อง</span>
+        </div>
+
+        <form onsubmit="submitSharedSong(event)" class="space-y-2">
+          <input id="music-url-input" type="url" inputmode="url" placeholder="วางลิงก์ YouTube, Spotify หรือ .mp3..." class="w-full bg-midnight/80 border border-white/20 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-sparkGold" />
+          <div class="flex items-center gap-1.5">
+            <input id="music-title-input" type="text" maxlength="50" placeholder="ชื่อเพลง (ไม่บังคับ เช่น เพลงตอนนั่งรถ)" class="flex-1 min-w-0 bg-midnight/80 border border-white/20 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-sparkGold" />
+            <button type="submit" class="shrink-0 bg-gradient-to-r from-sparkGold to-amber-400 hover:brightness-110 text-midnight font-bold text-xs px-3 py-2 rounded-xl active:scale-95 transition">
+              แปะเพลงเข้าห้อง
+            </button>
+          </div>
+        </form>
+
+        <!-- Inline validation / error feedback -->
+        <div id="music-error-box" class="hidden text-[11px] text-red-200 bg-red-500/15 border border-red-400/30 rounded-xl px-3 py-1.5 leading-snug"></div>
+
+        <!-- Optional local-only MP3 button -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <button type="button" onclick="triggerLocalAudioUpload()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-[11px] font-medium text-white/85 flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>📂</span>
+            <span>เปิดไฟล์ MP3 จากเครื่อง (ฟังเฉพาะเครื่องนี้)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PERSISTENT SHARED MUSIC MINI-PLAYER DOCK ==================== -->
+    <section id="music-mini-dock" class="hidden glass-card rounded-2xl p-2.5 border border-sparkGold/30 space-y-2 relative">
+      <!-- Top compact bar -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="mini-player-icon" class="w-8 h-8 rounded-xl bg-sparkGold/20 border border-sparkGold/40 flex items-center justify-center text-sm shrink-0">🎵</div>
+          <div class="min-w-0">
+            <div id="mini-player-title" class="text-xs font-bold text-white truncate">เพลงประกอบคืนนี้</div>
+            <div class="flex items-center gap-1.5 text-[10px] text-white/55">
+              <span id="mini-player-provider" class="px-1.5 py-0.2 rounded bg-white/10 text-sparkGold font-semibold">YouTube</span>
+              <span id="mini-player-by" class="truncate">แปะโดย ฝั่งฉัน</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="mini-expand-btn" type="button" onclick="toggleMiniPlayerExpand()" class="hidden px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-white/85 active:scale-95 transition" title="ย่อ/ขยายจอ">
+            ย่อจอ
+          </button>
+          <a id="mini-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-softCyan active:scale-95 transition" title="เปิดลิงก์ต้นฉบับ">
+            ↗
+          </a>
+          <button type="button" onclick="clearSharedMusic()" class="px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-[10px] font-semibold text-red-200 active:scale-95 transition" title="ลบเพลง">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Media Mount (NEVER torn down on unrelated Firestore updates) -->
+      <div id="music-iframe-wrap" class="hidden w-full overflow-hidden rounded-xl bg-black/50 transition-all duration-300">
+        <iframe id="shared-music-iframe" class="w-full border-0 block" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+
+      <!-- Native Audio Controls for Direct MP3 / Local MP3 -->
+      <div id="music-audio-wrap" class="hidden space-y-1.5">
+        <audio id="shared-native-audio" loop preload="metadata" class="hidden"></audio>
+        <div class="flex items-center gap-2 bg-midnight/70 border border-white/10 rounded-xl px-2.5 py-2">
+          <button id="native-play-btn" type="button" onclick="toggleNativeAudioPlay()" class="w-8 h-8 rounded-full bg-sparkGold text-midnight font-bold text-xs flex items-center justify-center shrink-0 active:scale-95 transition">
+            ▶
+          </button>
+          <div class="flex-1 min-w-0 space-y-1">
+            <input id="native-progress" type="range" min="0" max="100" value="0" oninput="seekNativeAudio(this.value)" class="w-full accent-sparkGold h-1 rounded bg-white/20 cursor-pointer block" />
+            <div class="flex items-center justify-between text-[9px] font-mono text-white/50">
+              <span id="native-time-cur">0:00</span>
+              <span id="native-time-dur">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Concise helper note (YouTube autoplay / Spotify 30s preview / CORS) -->
+      <div id="mini-player-hint" class="text-[10px] text-white/50 leading-snug px-0.5"></div>
+    </section>
+
+    <!-- ==================== 2. COUNTDOWN + TWO HOUSES NIGHT SCENE ==================== -->
+    <section class="glass-card rounded-3xl p-4 relative overflow-hidden">
+      <!-- Countdown Title & Clock -->
+      <div class="flex items-center justify-between text-[11px] text-white/65 mb-2">
+        <span class="inline-flex items-center gap-1 text-sparkGold font-medium">
+          <span>✨</span> บ้านคนละหลัง แต่ข้ามปีพร้อมกัน
+        </span>
+        <span id="th-clock" class="font-mono text-[10px] text-white/60">--:--:-- น.</span>
+      </div>
+
+      <!-- Live Countdown Grid -->
+      <div id="countdown-grid" class="grid grid-cols-4 gap-1.5 text-center">
+        <div class="bg-midnight/65 border border-white/10 rounded-2xl py-2 px-1">
+          <div id="cd-days" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+          <div class="text-[10px] text-white/55 mt-1">วัน</div>
+        </div>
+        <div class="bg-midnight/65 border border-white/10 rounded-2xl py-2 px-1">
+          <div id="cd-hours" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+          <div class="text-[10px] text-white/55 mt-1">ชั่วโมง</div>
+        </div>
+        <div class="bg-midnight/65 border border-white/10 rounded-2xl py-2 px-1">
+          <div id="cd-mins" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+          <div class="text-[10px] text-white/55 mt-1">นาที</div>
+        </div>
+        <div class="bg-midnight/80 border border-sparkGold/45 rounded-2xl py-2 px-1">
+          <div id="cd-secs" class="font-mono text-2xl font-bold text-sparkGold leading-none">00</div>
+          <div class="text-[10px] text-sparkGold/80 mt-1">วินาที</div>
+        </div>
+      </div>
+
+      <!-- Final 10s Hype Display -->
+      <div id="final-10s-box" class="hidden py-3 rounded-2xl text-center bg-gradient-to-r from-warmCoral/20 via-sparkGold/25 to-softCyan/20 border border-sparkGold/50">
+        <div class="text-[11px] font-bold text-sparkGold tracking-wider uppercase">🔥 10 วินาทีสุดท้าย! เตรียมชนแก้ว!</div>
+        <div id="final-10s-num" class="font-mono text-6xl font-bold text-sparkGold animate-hype drop-shadow-[0_0_24px_rgba(245,193,108,0.85)] leading-tight">10</div>
+      </div>
+
+      <!-- Happy New Year 2027 Banner -->
+      <div id="hny-banner" class="hidden py-3 px-3 rounded-2xl text-center bg-gradient-to-br from-sparkGold/25 via-warmCoral/20 to-softCyan/20 border border-sparkGold/60">
+        <div class="text-xl leading-none mb-1">🎆🥂🎉</div>
+        <div class="font-display font-bold text-lg text-sparkGold leading-tight">HAPPY NEW YEAR 2027!</div>
+        <div class="text-xs text-white/90 mt-0.5">ผ่านปี 2026 ไปด้วยกันสำเร็จแล้วเว้ย</div>
+      </div>
+
+      <!-- Two Houses Scene + Roof Signboards + Arched Windows -->
+      <div id="houses-stage" class="relative mt-4 pt-1 select-none">
+        <!-- Flying Reaction Avatar Layer -->
+        <div id="flying-layer"></div>
+
+        <!-- Custom Roof Signboards Row (Positioned cleanly above each house) -->
+        <div class="grid grid-cols-2 gap-3 mb-1.5 relative z-20">
+          <!-- Roof Sign A (Left) -->
+          <div class="flex flex-col items-center">
+            <button type="button" onclick="nudgeRoofSign('a')" id="roof-sign-a" class="relative w-full min-h-[38px] bg-midnight/90 border-2 border-softCyan/80 rounded-xl px-2 py-1.5 text-center shadow-[0_0_16px_rgba(92,225,230,0.28)] active:scale-95 transition">
+              <div id="roof-msg-a" class="text-[11px] font-semibold text-white leading-snug break-words line-clamp-2">
+                พร้อมเคาท์ดาวน์!
+              </div>
+              <!-- Little triangle tail pointing to roof -->
+              <div class="w-2.5 h-2.5 bg-midnight border-r-2 border-b-2 border-softCyan/80 rotate-45 absolute -bottom-[6px] left-1/2 -translate-x-1/2"></div>
+            </button>
+          </div>
+
+          <!-- Roof Sign B (Right) -->
+          <div class="flex flex-col items-center">
+            <button type="button" onclick="nudgeRoofSign('b')" id="roof-sign-b" class="relative w-full min-h-[38px] bg-midnight/90 border-2 border-warmCoral/80 rounded-xl px-2 py-1.5 text-center shadow-[0_0_16px_rgba(255,122,89,0.28)] active:scale-95 transition">
+              <div id="roof-msg-b" class="text-[11px] font-semibold text-white leading-snug break-words line-clamp-2">
+                รอเพื่อนร่วมห้อง...
+              </div>
+              <div class="w-2.5 h-2.5 bg-midnight border-r-2 border-b-2 border-warmCoral/80 rotate-45 absolute -bottom-[6px] left-1/2 -translate-x-1/2"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cozy Illustrated Houses + Starlight Bridge -->
+        <div class="relative h-[126px] w-full flex items-end justify-between px-3 sm:px-6 pb-2">
+          <!-- Horizon Hills SVG Background -->
+          <svg viewBox="0 0 360 120" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#19234B" />
+                <stop offset="100%" stop-color="#0B1024" />
+              </linearGradient>
+              <linearGradient id="starBridge" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5CE1E6" />
+                <stop offset="50%" stop-color="#F5C16C" />
+                <stop offset="100%" stop-color="#FF7A59" />
+              </linearGradient>
+            </defs>
+            <!-- Soft hill silhouettes -->
+            <path d="M0 95 Q90 68 180 92 T360 88 L360 120 L0 120 Z" fill="url(#hillGrad)" opacity="0.85" />
+            <!-- Glowing dashed starlight bridge between houses -->
+            <path id="bridge-curve" d="M 88 74 Q 180 18 272 74" fill="none" stroke="url(#starBridge)" stroke-width="2.4" class="bridge-dash opacity-85" />
+          </svg>
+
+          <!-- House A (Left) -->
+          <div id="house-box-a" class="relative z-10 flex flex-col items-center w-[108px]">
+            <!-- Roof Triangle -->
+            <div class="w-0 h-0 border-l-[54px] border-r-[54px] border-b-[34px] border-l-transparent border-r-transparent border-b-[#1F2D5C] relative drop-shadow-[0_-2px_6px_rgba(92,225,230,0.35)]">
+              <div class="absolute -left-[54px] top-0 w-0 h-0 border-l-[54px] border-r-[54px] border-b-[34px] border-l-transparent border-r-transparent border-b-softCyan/25"></div>
+            </div>
+            <!-- House Body -->
+            <div class="w-[88px] h-[64px] bg-[#141E44] border-x-2 border-b-2 border-softCyan/50 rounded-b-lg flex items-center justify-center relative shadow-lg">
+              <!-- Round/Arched Glowing Window (Tap to upload photo if it's my house!) -->
+              <button type="button" onclick="handleWindowTap('a')" id="window-btn-a" class="win-glow w-[48px] h-[48px] rounded-full bg-sparkGold border-[3px] border-softCyan overflow-hidden flex items-center justify-center relative active:scale-95 transition" title="แตะเพื่อใส่รูปหน้าทะเล้น">
+                <span id="window-emoji-a" class="text-2xl leading-none">😄</span>
+                <img id="window-img-a" src="" alt="รูปบ้านฝั่งซ้าย" class="hidden w-full h-full object-cover" />
+              </button>
+              <span id="me-badge-a" class="hidden absolute -top-2 -right-2 bg-softCyan text-midnight text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow">ฉัน</span>
+            </div>
+            <div class="mt-1 flex items-center gap-1">
+              <span id="online-dot-a" class="w-1.5 h-1.5 rounded-full bg-softCyan"></span>
+              <span id="house-name-a" class="text-[11px] font-bold text-softCyan truncate max-w-[92px]">ฝั่งซ้าย</span>
+            </div>
+          </div>
+
+          <!-- Center Tap Sky Hint -->
+          <div class="relative z-10 text-center pb-5 px-1">
+            <span class="text-[9px] text-white/45 block">แตะฟ้า</span>
+            <span class="text-[9px] text-white/45 block">จุดพลุ ✨</span>
+          </div>
+
+          <!-- House B (Right) -->
+          <div id="house-box-b" class="relative z-10 flex flex-col items-center w-[108px]">
+            <!-- Roof Triangle -->
+            <div class="w-0 h-0 border-l-[54px] border-r-[54px] border-b-[34px] border-l-transparent border-r-transparent border-b-[#1F2D5C] relative drop-shadow-[0_-2px_6px_rgba(255,122,89,0.35)]">
+              <div class="absolute -left-[54px] top-0 w-0 h-0 border-l-[54px] border-r-[54px] border-b-[34px] border-l-transparent border-r-transparent border-b-warmCoral/25"></div>
+            </div>
+            <!-- House Body -->
+            <div class="w-[88px] h-[64px] bg-[#141E44] border-x-2 border-b-2 border-warmCoral/50 rounded-b-lg flex items-center justify-center relative shadow-lg">
+              <!-- Round/Arched Glowing Window -->
+              <button type="button" onclick="handleWindowTap('b')" id="window-btn-b" class="win-glow w-[48px] h-[48px] rounded-full bg-sparkGold border-[3px] border-warmCoral overflow-hidden flex items-center justify-center relative active:scale-95 transition" title="แตะเพื่อใส่รูปหน้าทะเล้น">
+                <span id="window-emoji-b" class="text-2xl leading-none">😜</span>
+                <img id="window-img-b" src="" alt="รูปบ้านฝั่งขวา" class="hidden w-full h-full object-cover" />
+              </button>
+              <span id="me-badge-b" class="hidden absolute -top-2 -right-2 bg-warmCoral text-midnight text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow">ฉัน</span>
+            </div>
+            <div class="mt-1 flex items-center gap-1">
+              <span id="online-dot-b" class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+              <span id="house-name-b" class="text-[11px] font-bold text-warmCoral truncate max-w-[92px]">ฝั่งขวา</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Controls directly below sky scene: Roof Message + Photo Upload -->
+      <div class="mt-2 pt-2.5 border-t border-white/10 space-y-2">
+        <!-- Quick funny preset chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="quickSetRoof('กินข้าวอยู่')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">🍖 กินข้าวอยู่</button>
+          <button type="button" onclick="quickSetRoof('โดนแม่ใช้')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">🧹 โดนแม่ใช้</button>
+          <button type="button" onclick="quickSetRoof('แบตจะหมด')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">🪫 แบตจะหมด</button>
+          <button type="button" onclick="quickSetRoof('ง่วงแล้ว')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">🥱 ง่วงแล้ว</button>
+          <button type="button" onclick="quickSetRoof('พร้อมเคาท์ดาวน์')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">⏳ พร้อมเคาท์ดาวน์</button>
+        </div>
+
+        <!-- Custom Roof Message Input Form -->
+        <form onsubmit="submitRoofMessage(event)" class="flex items-center gap-1.5">
+          <input id="roof-input" type="text" maxlength="45" placeholder="พิมพ์ป้ายบนหลังคาบ้านฉัน..." class="flex-1 min-w-0 bg-midnight/75 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-sparkGold" />
+          <button type="submit" class="shrink-0 bg-sparkGold hover:brightness-110 text-midnight font-bold text-xs px-3.5 py-2.5 rounded-xl active:scale-95 transition">
+            แปะป้าย
+          </button>
+        </form>
+
+        <!-- Avatar Upload & Receipt CTA Bar -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <button type="button" onclick="triggerAvatarUpload()" class="flex-1 py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>📸</span>
+            <span>ใส่รูปบ้านฉัน</span>
+          </button>
+          <button id="remove-avatar-btn" type="button" onclick="removeMyAvatar()" class="hidden py-2 px-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-[11px] font-semibold text-red-200 active:scale-95 transition">
+            ลบรูป
+          </button>
+          <button id="open-receipt-btn" type="button" onclick="openReceiptModal()" class="flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-sparkGold to-amber-400 text-midnight text-[11px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>🧾</span>
+            <span>ใบเสร็จข้ามปี 2027</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. COMPACT TABS (3 ACTIVITIES) ==================== -->
+    <div class="glass-card rounded-3xl overflow-hidden">
+      <!-- Tab Navigation -->
+      <div class="grid grid-cols-3 border-b border-white/10 bg-midnight/40">
+        <button type="button" onclick="switchTab('sync')" id="tab-btn-sync" class="tab-btn py-3 px-2 text-xs font-bold border-b-2 transition">
+          🥂 ชนแก้ว & สะกิด
+        </button>
+        <button type="button" onclick="switchTab('rps')" id="tab-btn-rps" class="tab-btn py-3 px-2 text-xs font-bold border-b-2 transition">
+          ✊ เป่ายิ้งฉุบ
+        </button>
+        <button type="button" onclick="switchTab('gacha')" id="tab-btn-gacha" class="tab-btn py-3 px-2 text-xs font-bold border-b-2 transition">
+          🎰 กาชา & โน้ต
+        </button>
+      </div>
+
+      <!-- TAB 1: ชนแก้ว & ส่งสัญญาณ -->
+      <div id="tab-panel-sync" class="p-4 space-y-3">
+        <!-- Quick Counters -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-midnight/55 border border-white/10 rounded-xl py-2 px-1">
+            <div id="stat-clinks" class="font-mono text-lg font-bold text-softCyan">0</div>
+            <div class="text-[10px] text-white/55">ชนแก้ว/สะกิด</div>
+          </div>
+          <div class="bg-midnight/55 border border-white/10 rounded-xl py-2 px-1">
+            <div id="stat-fireworks" class="font-mono text-lg font-bold text-sparkGold">0</div>
+            <div class="text-[10px] text-white/55">จุดพลุขึ้นฟ้า</div>
+          </div>
+          <div class="bg-midnight/55 border border-white/10 rounded-xl py-2 px-1">
+            <div id="stat-roofs" class="font-mono text-lg font-bold text-warmCoral">0</div>
+            <div class="text-[10px] text-white/55">แปะป้ายหลังคา</div>
+          </div>
+        </div>
+
+        <!-- Tactile Action Buttons -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="triggerClinkAction('clink')" class="py-3.5 px-3 rounded-2xl bg-gradient-to-br from-softCyan to-sky-400 text-midnight font-bold text-sm active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-softCyan/20">
+            <span class="text-lg">🥂</span>
+            <span>ชนแก้ว</span>
+          </button>
+          <button type="button" onclick="triggerFireworkPair()" class="py-3.5 px-3 rounded-2xl bg-gradient-to-br from-sparkGold to-amber-500 text-midnight font-bold text-sm active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-sparkGold/20">
+            <span class="text-lg">🎆</span>
+            <span>จุดพลุคู่</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="triggerClinkAction('face')" class="w-full py-2.5 px-3 rounded-2xl bg-warmCoral/20 hover:bg-warmCoral/30 border border-warmCoral/40 text-warmCoral font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2">
+          <span>🤪</span>
+          <span>สะกิดส่งรูปหน้าลอยข้ามสะพาน</span>
+        </button>
+
+        <!-- Mini Activity Log -->
+        <div>
+          <div class="text-[10px] text-white/50 mb-1.5 flex items-center justify-between">
+            <span>ความเคลื่อนไหวล่าสุด</span>
+            <span>เรียลไทม์</span>
+          </div>
+          <div id="activity-log" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+            <div class="text-center text-xs text-white/40 py-2">ยังไม่มีความเคลื่อนไหว กดชนแก้วเลย!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: เป่ายิ้งฉุบ (RPS Best of 3) -->
+      <div id="tab-panel-rps" class="hidden p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">ชิงตั๋วกินฟรีมื้อแรก 2027</h3>
+            <p class="text-[11px] text-white/55">ชนะ 2 ใน 3 รอบ (Best of 3) ขึ้นใบเสร็จทันที</p>
+          </div>
+          <button type="button" onclick="toggleRpsBotMode()" id="rps-mode-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full border border-softCyan/40 bg-softCyan/15 text-softCyan shrink-0 active:scale-95 transition">
+            โหมด: กับบอท
+          </button>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="grid grid-cols-3 items-center bg-midnight/65 border border-white/10 rounded-2xl p-3 text-center">
+          <div>
+            <div id="rps-name-a" class="text-[11px] font-bold text-softCyan truncate">ฝั่งซ้าย</div>
+            <div id="rps-score-a" class="font-mono text-2xl font-bold text-white">0</div>
+            <div id="rps-pick-a" class="text-lg h-6">❓</div>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] text-white/45 font-mono">VS</span>
+            <span id="rps-round-label" class="text-[10px] text-sparkGold mt-0.5 font-bold">รอบ 1</span>
+          </div>
+          <div>
+            <div id="rps-name-b" class="text-[11px] font-bold text-warmCoral truncate">ฝั่งขวา</div>
+            <div id="rps-score-b" class="font-mono text-2xl font-bold text-white">0</div>
+            <div id="rps-pick-b" class="text-lg h-6">❓</div>
+          </div>
+        </div>
+
+        <!-- Result Banner -->
+        <div id="rps-result-banner" class="bg-white/8 border border-white/12 rounded-xl py-2 px-3 text-center text-xs font-semibold text-white/90">
+          เลือกค้อน / กรรไกร / กระดาษ ได้เลย!
+        </div>
+
+        <!-- Choice Buttons -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="playRps('rock')" class="py-3 rounded-2xl bg-white/10 hover:bg-sparkGold/20 border border-white/15 active:scale-95 transition flex flex-col items-center gap-1">
+            <span class="text-2xl">✊</span>
+            <span class="text-xs font-bold">ค้อน</span>
+          </button>
+          <button type="button" onclick="playRps('paper')" class="py-3 rounded-2xl bg-white/10 hover:bg-sparkGold/20 border border-white/15 active:scale-95 transition flex flex-col items-center gap-1">
+            <span class="text-2xl">✋</span>
+            <span class="text-xs font-bold">กระดาษ</span>
+          </button>
+          <button type="button" onclick="playRps('scissors')" class="py-3 rounded-2xl bg-white/10 hover:bg-sparkGold/20 border border-white/15 active:scale-95 transition flex flex-col items-center gap-1">
+            <span class="text-2xl">✌️</span>
+            <span class="text-xs font-bold">กรรไกร</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="resetRpsMatch()" class="w-full py-2 rounded-xl bg-white/8 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-white/70 active:scale-95 transition">
+          🔄 เริ่มเกมใหม่ (รีเซ็ตคะแนน)
+        </button>
+      </div>
+
+      <!-- TAB 3: กาชาแพลน 2027 & โน้ตข้ามปี -->
+      <div id="tab-panel-gacha" class="hidden p-4 space-y-4">
+        <!-- Gacha Box -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>🎰</span> กาชาสุ่มแพลนปี 2027
+            </h3>
+            <span class="text-[10px] text-sparkGold">บันทึกลงใบเสร็จอัตโนมัติ</span>
+          </div>
+
+          <div class="bg-midnight/70 border border-sparkGold/30 rounded-2xl p-3 text-center space-y-2">
+            <!-- Avatars preview in Gacha card -->
+            <div class="flex items-center justify-center -space-x-2">
+              <div id="gacha-ava-a" class="w-8 h-8 rounded-full border-2 border-softCyan bg-midnight overflow-hidden flex items-center justify-center text-sm">😄</div>
+              <div id="gacha-ava-b" class="w-8 h-8 rounded-full border-2 border-warmCoral bg-midnight overflow-hidden flex items-center justify-center text-sm">😜</div>
+            </div>
+            <div id="gacha-result-text" class="text-sm font-bold text-sparkGold leading-snug">
+              กดสุ่มแพลนแรกของปี 2027 กัน!
+            </div>
+            <div id="gacha-result-meta" class="text-[10px] text-white/50"></div>
+          </div>
+
+          <button type="button" id="gacha-spin-btn" onclick="spinGacha()" class="w-full py-2.5 rounded-xl bg-warmCoral hover:brightness-110 active:scale-95 text-white font-bold text-xs transition shadow-md">
+            🎲 สุ่มแพลนเลย!
+          </button>
+
+          <form onsubmit="addGachaPlan(event)" class="flex gap-1.5">
+            <input id="gacha-add-input" type="text" maxlength="45" placeholder="เพิ่มตัวเลือกแพลนใหม่..." class="flex-1 min-w-0 bg-midnight/65 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-softCyan" />
+            <button type="submit" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold shrink-0">+ เพิ่ม</button>
+          </form>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>📝</span> โน้ตข้ามปี (ไม่เลี่ยน)
+            </h3>
+          </div>
+
+          <!-- 3 Auto-fill tone buttons -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="fillNoteTone('funny')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-sparkGold active:scale-95 transition">สายกวน</button>
+            <button type="button" onclick="fillNoteTone('cool')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-softCyan active:scale-95 transition">สายคูล</button>
+            <button type="button" onclick="fillNoteTone('warm')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-warmCoral active:scale-95 transition">สายอบอุ่นไม่เลี่ยน</button>
+          </div>
+
+          <form onsubmit="submitNote(event)" class="space-y-2">
+            <textarea id="note-input" rows="2" maxlength="140" placeholder="ฝากข้อความสั้นๆ ข้ามปีไว้ตรงนี้..." class="w-full bg-midnight/65 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-sparkGold resize-none"></textarea>
+            <button type="submit" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold active:scale-95 transition">📌 แปะโน้ตข้ามปี</button>
+          </form>
+
+          <div id="notes-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+            <!-- Notes injected by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-[10px] text-white/40 pt-1 pb-2">
+      คืนข้ามปี 2027 • แตะท้องฟ้าจุดพลุ แตะหน้าต่างบ้านใส่รูปหน้าทะเล้นได้ ✨
+    </footer>
+  </div>
+
+  <!-- ==================== ROOM SETUP MODAL ==================== -->
+  <div id="room-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-3xl w-full max-w-sm p-5 space-y-4 border border-white/20 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">🏠 ตั้งค่าห้อง & ฝั่งบ้าน</h3>
+          <p class="text-[11px] text-white/60">ใส่รหัสห้องเดียวกันเพื่อซิงค์สดข้ามจังหวัด</p>
+        </div>
+        <button type="button" onclick="closeRoomModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-white/70 mb-1">ชื่อเล่นของฉัน</label>
+          <input id="setup-name" type="text" maxlength="16" placeholder="เช่น ภูมิ, บี, เตย..." class="w-full bg-midnight/85 border border-white/20 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sparkGold" />
+        </div>
+
+        <div>
+          <label class="block text-white/70 mb-1">เลือกฝั่งบ้านของฉัน</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="pick-side-a" onclick="selectSetupSide('a')" class="py-2.5 rounded-xl border font-bold transition">🏡 บ้านฝั่งซ้าย</button>
+            <button type="button" id="pick-side-b" onclick="selectSetupSide('b')" class="py-2.5 rounded-xl border font-bold transition">🏡 บ้านฝั่งขวา</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-white/70 mb-1">รหัสห้อง (Room Code)</label>
+          <div class="flex gap-2">
+            <input id="setup-room" type="text" maxlength="16" placeholder="3M2027" class="flex-1 bg-midnight/85 border border-white/20 rounded-xl px-3 py-2.5 font-mono uppercase text-sparkGold focus:outline-none focus:border-sparkGold" />
+            <button type="button" onclick="randomRoomCode()" class="px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold" title="สุ่มรหัสใหม่">🎲</button>
+          </div>
+          <button type="button" onclick="copyRoomInvite()" class="mt-2 w-full py-2 rounded-xl bg-softCyan/15 hover:bg-softCyan/25 border border-softCyan/30 text-softCyan font-bold text-[11px]">
+            📋 คัดลอกรหัสห้องชวนแฟน
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="saveRoomSetup()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sparkGold to-warmCoral text-midnight font-bold text-sm active:scale-95 transition">
+        เข้าห้องเคาท์ดาวน์เลย 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2027 RECEIPT PNG MODAL ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass-card rounded-3xl w-full max-w-sm p-4 space-y-3 border border-sparkGold/35 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-sparkGold">🧾 ใบเสร็จข้ามปี 2027</h3>
+          <p class="text-[11px] text-white/60">ขนาดพอดี IG Story • แตะค้างที่รูปก็เซฟได้</p>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <!-- High-res generated PNG preview -->
+      <div class="rounded-2xl overflow-hidden border border-white/15 bg-midnight flex items-center justify-center min-h-[240px]">
+        <img id="receipt-preview-img" src="" alt="ใบเสร็จข้ามปี 2027" class="w-full h-auto block" />
+      </div>
+
+      <!-- Hidden canvas used to render 720x1240 crisp receipt PNG -->
+      <canvas id="receipt-canvas" width="720" height="1240" class="hidden"></canvas>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="downloadReceiptPNG()" class="py-3 rounded-2xl bg-gradient-to-r from-sparkGold to-amber-400 text-midnight font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>💾</span>
+          <span>บันทึกรูป PNG</span>
+        </button>
+        <button type="button" onclick="shareReceiptPNG()" class="py-3 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>📤</span>
+          <span>แชร์เลย</span>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-center text-white/55 leading-relaxed">
+        กดปุ่มด้านบนเพื่อดาวน์โหลด หรือแตะค้างที่รูปใบเสร็จเพื่อบันทึกลงเครื่องได้ครับ
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- ==================== MAIN SCRIPT (FIREBASE + LOCAL FALLBACK) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONSTANTS ====================
+    const TARGET_ISO = "2027-01-01T00:00:00+07:00";
+    const PROFILE_STORAGE_KEY = "countdown_2027_profile_v2";
+    const ROOM_STORAGE_PREFIX = "countdown_2027_room_v2_";
+
+    const DEFAULT_GACHA_PLANS = [
+      "ชาบูแบบไม่ต้องหาร",
+      "ไปดูหนังรอบดึกแล้วหลับก่อน",
+      "คาเฟ่ที่ใครถ่ายรูปเบลอต้องเลี้ยงน้ำ",
+      "เดินตลาดกลางคืนงบ 300",
+      "ขับรถเล่นไม่เปิด GPS"
+    ];
+
+    const NOTE_TONES = {
+      funny: "ปีใหม่แล้ว อย่าลืมเคลียร์คิวพาไปกินของอร่อยนะ อยู่ข้ามปีไปด้วยกันก่อนละกัน",
+      cool: "ขอบคุณสำหรับปีที่ผ่านมา ไว้กลับมาเจอกันค่อยฉลองย้อนหลัง",
+      warm: "กินให้อิ่ม พักให้พอ ปี 2027 ขอให้ใจดีกับเธอเยอะๆ"
+    };
+
+    const RPS_MAP = {
+      rock: { label: "ค้อน", emoji: "✊", beats: "scissors" },
+      paper: { label: "กระดาษ", emoji: "✋", beats: "rock" },
+      scissors: { label: "กรรไกร", emoji: "✌️", beats: "paper" }
+    };
+
+    // ==================== APP STATE ====================
+    const appId = typeof __app_id !== "undefined" ? __app_id : "countdown-2027-app";
+    let db = null;
+    let auth = null;
+    let user = null;
+    let isFirebaseLive = false;
+    let unsubscribeRoom = null;
+    let bc = null;
+
+    let myProfile = {
+      name: "ฉัน",
+      side: "a",
+      roomCode: "3M2027"
+    };
+
+    let roomState = createEmptyRoomState();
+    let lastProcessedEventId = null;
+
+    // Preview & Countdown flags
+    let isPreviewMode = false;
+    let previewTargetMs = 0;
+    let hasTriggeredMidnight = false;
+    let lastTickSec = -1;
+    let finaleInterval = null;
+
+    // Audio state
+    let audioCtx = null;
+    let masterAmbientGain = null;
+    let ambientMode = "off"; // off | fire | rain | lofi
+    let ambientVolume = 0.30;
+    let sfxEnabled = true;
+    let ambientCleanupFn = null;
+
+    // Receipt cached data URL / blob
+    let latestReceiptDataUrl = "";
+
+    // Persistent music tracking (prevents iframe/audio reload on unrelated updates)
+    let activeMusicKey = "";
+    let localAudioObjectUrl = "";
+    let isLocalAudioActive = false;
+    let isYouTubeExpanded = true;
+
+    function createEmptyRoomState() {
+      return {
+        houses: {
+          a: { name: "บ้านฝั่งซ้าย", roofMsg: "พร้อมเคาท์ดาวน์!", roofUpdatedAt: Date.now(), avatarDataUrl: "", lastSeen: Date.now() },
+          b: { name: "บ้านฝั่งขวา", roofMsg: "รอเพื่อนร่วมห้อง...", roofUpdatedAt: 0, avatarDataUrl: "", lastSeen: 0 }
+        },
+        stats: { clinks: 0, fireworks: 0, roofUpdates: 0 },
+        lastEvent: null,
+        activityLog: [],
+        gacha: { lastPlan: "", drawnBy: "", drawnAt: 0, customPlans: [] },
+        rps: { aChoice: "", bChoice: "", aWins: 0, bWins: 0, rounds: 0, champion: "", mode: "bot", lastResultText: "เลือกค้อน / กรรไกร / กระดาษ ได้เลย!", roundId: 1 },
+        music: null,
+        notes: []
+      };
+    }
+
+    // ==================== SAFE STORAGE HELPERS ====================
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          myProfile = { ...myProfile, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(myProfile));
+      } catch (e) {}
+    }
+
+    function loadLocalRoom(code) {
+      try {
+        const raw = localStorage.getItem(ROOM_STORAGE_PREFIX + code.toUpperCase());
+        if (raw) return { ...createEmptyRoomState(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return createEmptyRoomState();
+    }
+
+    function saveLocalRoom(code, data) {
+      try {
+        localStorage.setItem(ROOM_STORAGE_PREFIX + code.toUpperCase(), JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // ==================== BROADCAST CHANNEL (2 TABS LOCAL SYNC) ====================
+    function initBroadcastChannel() {
+      try {
+        if ("BroadcastChannel" in window) {
+          bc = new BroadcastChannel("countdown_2027_sync");
+          bc.onmessage = (e) => {
+            if (!isFirebaseLive && e.data && e.data.roomCode === myProfile.roomCode) {
+              roomState = deepMergeRoom(roomState, e.data.payload);
+              renderAll();
+            }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function deepMergeRoom(base, patch) {
+      const next = JSON.parse(JSON.stringify(base));
+      if (patch.houses) {
+        next.houses.a = { ...next.houses.a, ...(patch.houses.a || {}) };
+        next.houses.b = { ...next.houses.b, ...(patch.houses.b || {}) };
+      }
+      if (patch.stats) next.stats = { ...next.stats, ...patch.stats };
+      if (patch.gacha) next.gacha = { ...next.gacha, ...patch.gacha };
+      if (patch.rps) next.rps = { ...next.rps, ...patch.rps };
+      if ("music" in patch) next.music = patch.music;
+      if ("lastEvent" in patch) next.lastEvent = patch.lastEvent;
+      if (Array.isArray(patch.activityLog)) next.activityLog = patch.activityLog;
+      if (Array.isArray(patch.notes)) next.notes = patch.notes;
+      return next;
+    }
+
+    // ==================== FIREBASE INITIALIZATION ====================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          setSyncUI("local");
+          roomState = loadLocalRoom(myProfile.roomCode);
+          renderAll();
+          return;
+        }
+        const config = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        user = auth.currentUser;
+        if (user) {
+          isFirebaseLive = true;
+          setSyncUI("live");
+          await subscribeToRoom(myProfile.roomCode);
+        } else {
+          setSyncUI("local");
+        }
+      } catch (err) {
+        console.warn("Firebase unavailable, running Local Mode:", err);
+        isFirebaseLive = false;
+        setSyncUI("local");
+        roomState = loadLocalRoom(myProfile.roomCode);
+        renderAll();
+      }
+    }
+
+    function setSyncUI(mode) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-status-label");
+      if (mode === "live") {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+        label.textContent = "Live";
+      } else {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        label.textContent = "Local";
+      }
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "rooms", code.toUpperCase());
+    }
+
+    async function subscribeToRoom(code) {
+      if (!isFirebaseLive || !user || !db) return;
+      if (unsubscribeRoom) unsubscribeRoom();
+
+      const ref = getRoomDocRef(code);
+      try {
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          await setDoc(ref, roomState);
+        }
+      } catch (e) {
+        console.warn("Room bootstrap warning:", e);
+      }
+
+      unsubscribeRoom = onSnapshot(ref, (snap) => {
+        if (snap.exists()) {
+          roomState = deepMergeRoom(createEmptyRoomState(), snap.data());
+          renderAll();
+        }
+      }, (err) => {
+        console.warn("Firestore snapshot error:", err);
+        isFirebaseLive = false;
+        setSyncUI("local");
+      });
+    }
+
+    async function pushPatch(patch) {
+      roomState = deepMergeRoom(roomState, patch);
+      saveLocalRoom(myProfile.roomCode, roomState);
+      renderAll();
+
+      if (bc && !isFirebaseLive) {
+        bc.postMessage({ roomCode: myProfile.roomCode, payload: roomState });
+      }
+
+      if (isFirebaseLive && user && db) {
+        try {
+          await setDoc(getRoomDocRef(myProfile.roomCode), patch, { merge: true });
+        } catch (err) {
+          console.warn("Firestore write fallback to local:", err);
+        }
+      }
+    }
+
+    // ==================== WEB AUDIO API (AMBIENT MIXER + SFX) ====================
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        masterAmbientGain = audioCtx.createGain();
+        masterAmbientGain.gain.value = ambientVolume;
+        masterAmbientGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Unlock audio on first gesture gracefully
+    document.addEventListener("pointerdown", () => {
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }, { passive: true });
+
+    window.toggleAudioPanel = function () {
+      document.getElementById("audio-mixer-panel").classList.toggle("hidden");
+    };
+
+    window.updateAmbientVolume = function (val) {
+      ambientVolume = Math.max(0, Math.min(1, Number(val) / 100));
+      document.getElementById("ambient-vol-val").textContent = `${val}%`;
+      if (masterAmbientGain && audioCtx) {
+        masterAmbientGain.gain.setTargetAtTime(ambientVolume, audioCtx.currentTime, 0.08);
+      }
+      const nativeAudio = document.getElementById("shared-native-audio");
+      if (nativeAudio) {
+        nativeAudio.volume = ambientVolume;
+      }
+    };
+
+    // ==================== SHARED BACKGROUND MUSIC PARSER & PLAYER ====================
+    function showMusicError(msg) {
+      const box = document.getElementById("music-error-box");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function parseMusicUrl(rawUrl) {
+      let parsed;
+      try {
+        parsed = new URL(rawUrl.trim());
+      } catch (e) {
+        return { error: "รูปแบบลิงก์ไม่ถูกต้อง กรุณาวางลิงก์ขึ้นต้นด้วย https://" };
+      }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        return { error: "รองรับเฉพาะลิงก์ https:// หรือ http:// เท่านั้น" };
+      }
+
+      const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+      const path = parsed.pathname;
+
+      // 1. YouTube / YouTube Music
+      if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com" || host === "youtu.be") {
+        let videoId = "";
+        let playlistId = parsed.searchParams.get("list") || "";
+
+        if (host === "youtu.be") {
+          videoId = path.split("/").filter(Boolean)[0] || "";
+        } else if (path.startsWith("/shorts/")) {
+          videoId = path.split("/")[2] || "";
+        } else if (path.startsWith("/embed/")) {
+          videoId = path.split("/")[2] || "";
+        } else {
+          videoId = parsed.searchParams.get("v") || "";
+        }
+
+        if (videoId && /^[A-Za-z0-9_-]{6,20}$/.test(videoId)) {
+          return {
+            provider: "youtube",
+            embedId: videoId,
+            playlistId: playlistId && /^[A-Za-z0-9_-]{6,64}$/.test(playlistId) ? playlistId : "",
+            mediaType: "video",
+            url: parsed.href
+          };
+        }
+        if (playlistId && /^[A-Za-z0-9_-]{6,64}$/.test(playlistId)) {
+          return {
+            provider: "youtube",
+            embedId: "",
+            playlistId,
+            mediaType: "playlist",
+            url: parsed.href
+          };
+        }
+        return { error: "ไม่พบรหัสวิดีโอหรือเพลย์ลิสต์ YouTube ในลิงก์นี้" };
+      }
+
+      // 2. Spotify (supports localized paths like /intl-th/track/...)
+      if (host === "open.spotify.com") {
+        const match = path.match(/(?:\/intl-[a-z-]+)?\/(track|album|playlist|episode)\/([A-Za-z0-9]+)/i);
+        if (match) {
+          return {
+            provider: "spotify",
+            mediaType: match[1].toLowerCase(),
+            embedId: match[2],
+            playlistId: "",
+            url: parsed.href
+          };
+        }
+        return { error: "รองรับเฉพาะลิงก์เพลง, อัลบั้ม, เพลย์ลิสต์ หรือพอดแคสต์จาก Spotify" };
+      }
+
+      // 3. Direct Audio URL (.mp3, .wav, .ogg, .m4a, .aac)
+      if (/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i.test(path)) {
+        return {
+          provider: "audio",
+          mediaType: "direct",
+          embedId: parsed.href,
+          playlistId: "",
+          url: parsed.href
+        };
+      }
+
+      return { error: "ไม่รองรับลิงก์นี้ กรุณาใช้ลิงก์ YouTube, Spotify หรือไฟล์ .mp3/.wav/.ogg/.m4a/.aac" };
+    }
+
+    function getProviderLabel(provider) {
+      if (provider === "youtube") return "YouTube";
+      if (provider === "spotify") return "Spotify";
+      if (provider === "local") return "MP3 ในเครื่อง";
+      return "Direct Audio";
+    }
+
+    window.submitSharedSong = async function (e) {
+      e.preventDefault();
+      showMusicError("");
+
+      const urlInput = document.getElementById("music-url-input");
+      const titleInput = document.getElementById("music-title-input");
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) {
+        showMusicError("กรุณาวางลิงก์เพลงก่อนครับ");
+        return;
+      }
+
+      const parsed = parseMusicUrl(rawUrl);
+      if (parsed.error) {
+        showMusicError(parsed.error);
+        return;
+      }
+
+      const defaultTitle = parsed.provider === "youtube"
+        ? "เพลงจาก YouTube"
+        : parsed.provider === "spotify"
+          ? "เพลงจาก Spotify"
+          : "ไฟล์เสียงออนไลน์";
+
+      const musicPayload = {
+        url: parsed.url,
+        provider: parsed.provider,
+        embedId: parsed.embedId,
+        mediaType: parsed.mediaType,
+        playlistId: parsed.playlistId,
+        title: titleInput.value.trim().slice(0, 50) || defaultTitle,
+        updatedBy: myProfile.name,
+        updatedAt: Date.now()
+      };
+
+      isLocalAudioActive = false;
+      urlInput.value = "";
+      titleInput.value = "";
+
+      await pushPatch({
+        music: musicPayload,
+        activityLog: appendLog(`🎧 ${myProfile.name} แปะเพลง: "${musicPayload.title}"`)
+      });
+      showToast("แปะเพลงเข้าห้องเรียบร้อยแล้ว!", "gold");
+    };
+
+    window.triggerLocalAudioUpload = function () {
+      document.getElementById("local-audio-input").click();
+    };
+
+    window.handleLocalAudioSelect = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      showMusicError("");
+
+      if (localAudioObjectUrl) {
+        URL.revokeObjectURL(localAudioObjectUrl);
+      }
+      localAudioObjectUrl = URL.createObjectURL(file);
+      isLocalAudioActive = true;
+
+      const localMusic = {
+        url: localAudioObjectUrl,
+        provider: "local",
+        embedId: `local-${Date.now()}`,
+        mediaType: "local",
+        playlistId: "",
+        title: file.name.replace(/\.[^.]+$/, "").slice(0, 50),
+        updatedBy: `${myProfile.name} (เฉพาะเครื่องนี้)`,
+        updatedAt: Date.now()
+      };
+      syncMusicPlayerUI(localMusic, true);
+      showToast("เปิดไฟล์ MP3 ในเครื่องแล้ว (ไม่ซิงค์กับอีกฝั่ง)", "cyan");
+      e.target.value = "";
+    };
+
+    window.clearSharedMusic = async function () {
+      if (isLocalAudioActive) {
+        isLocalAudioActive = false;
+        if (localAudioObjectUrl) {
+          URL.revokeObjectURL(localAudioObjectUrl);
+          localAudioObjectUrl = "";
+        }
+        activeMusicKey = "";
+        const audio = document.getElementById("shared-native-audio");
+        audio.pause();
+        audio.removeAttribute("src");
+        syncMusicPlayerUI(roomState.music, true);
+        return;
+      }
+
+      activeMusicKey = "";
+      await pushPatch({ music: null });
+      showToast("ลบเพลงออกจากห้องแล้ว", "cyan");
+    };
+
+    window.toggleMiniPlayerExpand = function () {
+      isYouTubeExpanded = !isYouTubeExpanded;
+      const iframe = document.getElementById("shared-music-iframe");
+      const btn = document.getElementById("mini-expand-btn");
+      iframe.style.height = isYouTubeExpanded ? "185px" : "60px";
+      btn.textContent = isYouTubeExpanded ? "ย่อจอ" : "ขยายจอ";
+    };
+
+    window.toggleNativeAudioPlay = function () {
+      const audio = document.getElementById("shared-native-audio");
+      const btn = document.getElementById("native-play-btn");
+      if (!audio.src) return;
+      if (audio.paused) {
+        audio.play().then(() => {
+          btn.textContent = "⏸";
+        }).catch(() => {
+          showMusicError("ไม่สามารถเล่นไฟล์เสียงนี้ได้ (โฮสต์ปลายทางอาจบล็อกการเล่น)");
+        });
+      } else {
+        audio.pause();
+        btn.textContent = "▶";
+      }
+    };
+
+    window.seekNativeAudio = function (percent) {
+      const audio = document.getElementById("shared-native-audio");
+      if (audio.duration && isFinite(audio.duration)) {
+        audio.currentTime = (Number(percent) / 100) * audio.duration;
+      }
+    };
+
+    function formatSecs(s) {
+      if (!s || !isFinite(s)) return "0:00";
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function bindNativeAudioEvents() {
+      const audio = document.getElementById("shared-native-audio");
+      audio.volume = ambientVolume;
+      audio.addEventListener("timeupdate", () => {
+        if (!audio.duration || !isFinite(audio.duration)) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById("native-progress").value = String(Math.floor(pct));
+        document.getElementById("native-time-cur").textContent = formatSecs(audio.currentTime);
+        document.getElementById("native-time-dur").textContent = formatSecs(audio.duration);
+      });
+      audio.addEventListener("play", () => {
+        document.getElementById("native-play-btn").textContent = "⏸";
+      });
+      audio.addEventListener("pause", () => {
+        document.getElementById("native-play-btn").textContent = "▶";
+      });
+      audio.addEventListener("error", () => {
+        showMusicError("โหลดไฟล์เสียงไม่สำเร็จ ลิงก์อาจหมดอายุหรือติดข้อจำกัด CORS");
+      });
+    }
+
+    // Smart persistent music updater: ONLY touches iframe.src / audio.src when song ID changes!
+    function syncMusicPlayerUI(musicObj, forceUpdate = false) {
+      const dock = document.getElementById("music-mini-dock");
+      const iframeWrap = document.getElementById("music-iframe-wrap");
+      const iframe = document.getElementById("shared-music-iframe");
+      const audioWrap = document.getElementById("music-audio-wrap");
+      const nativeAudio = document.getElementById("shared-native-audio");
+      const expandBtn = document.getElementById("mini-expand-btn");
+      const extLink = document.getElementById("mini-external-link");
+      const hint = document.getElementById("mini-player-hint");
+
+      if (!musicObj || !musicObj.provider) {
+        dock.classList.add("hidden");
+        if (activeMusicKey !== "") {
+          activeMusicKey = "";
+          iframe.src = "about:blank";
+          nativeAudio.pause();
+          nativeAudio.removeAttribute("src");
+        }
+        return;
+      }
+
+      dock.classList.remove("hidden");
+      document.getElementById("mini-player-title").textContent = musicObj.title || "เพลงประกอบคืนนี้";
+      document.getElementById("mini-player-provider").textContent = getProviderLabel(musicObj.provider);
+      document.getElementById("mini-player-by").textContent = `แปะโดย ${musicObj.updatedBy || "ฉัน"}`;
+
+      if (musicObj.provider === "local") {
+        extLink.classList.add("hidden");
+      } else {
+        extLink.classList.remove("hidden");
+        extLink.href = musicObj.url;
+      }
+
+      const nextKey = `${musicObj.provider}:${musicObj.embedId || ""}:${musicObj.playlistId || ""}`;
+      if (!forceUpdate && nextKey === activeMusicKey) {
+        // Song unchanged — keep iframe/audio mounted and playing without stutter!
+        return;
+      }
+      activeMusicKey = nextKey;
+
+      if (musicObj.provider === "youtube") {
+        audioWrap.classList.add("hidden");
+        nativeAudio.pause();
+        iframeWrap.classList.remove("hidden");
+        expandBtn.classList.remove("hidden");
+
+        let embedUrl = "";
+        if (musicObj.mediaType === "playlist" && musicObj.playlistId) {
+          embedUrl = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(musicObj.playlistId)}&rel=0&playsinline=1`;
+        } else {
+          embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(musicObj.embedId)}?rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(musicObj.embedId)}`;
+        }
+        iframe.src = embedUrl;
+        iframe.style.height = isYouTubeExpanded ? "185px" : "60px";
+        expandBtn.textContent = isYouTubeExpanded ? "ย่อจอ" : "ขยายจอ";
+        hint.textContent = "💡 กดปุ่มเล่นและปรับเสียงได้ในตัวเล่น YouTube (เบราว์เซอร์มือถือจะบล็อกการเล่นอัตโนมัติ)";
+      } else if (musicObj.provider === "spotify") {
+        audioWrap.classList.add("hidden");
+        nativeAudio.pause();
+        iframeWrap.classList.remove("hidden");
+        expandBtn.classList.add("hidden");
+
+        const embedUrl = `https://open.spotify.com/embed/${encodeURIComponent(musicObj.mediaType)}/${encodeURIComponent(musicObj.embedId)}?utm_source=generator&theme=0`;
+        iframe.src = embedUrl;
+        iframe.style.height = (musicObj.mediaType === "playlist" || musicObj.mediaType === "album") ? "152px" : "80px";
+        hint.textContent = "💡 Spotify อาจเล่นพรีวิว 30 วินาที หากยังไม่ได้ล็อกอินบัญชี Spotify ในเบราว์เซอร์นี้";
+      } else {
+        // Direct audio or local MP3
+        iframeWrap.classList.add("hidden");
+        iframe.src = "about:blank";
+        expandBtn.classList.add("hidden");
+        audioWrap.classList.remove("hidden");
+
+        nativeAudio.src = musicObj.url;
+        nativeAudio.volume = ambientVolume;
+        nativeAudio.load();
+        hint.textContent = musicObj.provider === "local"
+          ? "📂 กำลังเล่นไฟล์จากเครื่องนี้ (ไม่ซิงค์กับอีกฝั่ง)"
+          : "🎧 ปรับระดับเสียงได้จากแถบความดังในเมนูเสียงด้านบน";
+      }
+    }
+
+    function createNoiseBuffer(ctx, type = "brown", duration = 2) {
+      const length = ctx.sampleRate * duration;
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const out = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === "brown") {
+          out[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = out[i];
+          out[i] *= 3.2;
+        } else {
+          // Pink-ish smooth noise
+          out[i] = (lastOut + 0.08 * white) / 1.08;
+          lastOut = out[i];
+          out[i] *= 1.8;
+        }
+      }
+      return buffer;
+    }
+
+    window.setAmbientMode = function (mode) {
+      stopAmbient();
+      ambientMode = mode;
+      updateAmbientButtonsUI();
+
+      if (mode === "off") return;
+      const ctx = ensureAudioCtx();
+      if (!ctx || !masterAmbientGain) return;
+
+      const modeGain = ctx.createGain();
+      modeGain.gain.value = 0.001;
+      modeGain.connect(masterAmbientGain);
+      modeGain.gain.exponentialRampToValueAtTime(1.0, ctx.currentTime + 0.45);
+
+      if (mode === "fire") {
+        // Warm low-pass rumble + random crackling pops
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, "brown", 3);
+        src.loop = true;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 320;
+        const g = ctx.createGain();
+        g.gain.value = 0.7;
+        src.connect(lp); lp.connect(g); g.connect(modeGain);
+        src.start();
+
+        const crackleTimer = setInterval(() => {
+          if (ambientMode !== "fire") return;
+          if (Math.random() < 0.65) {
+            const osc = ctx.createOscillator();
+            const cg = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(1400 + Math.random() * 1800, ctx.currentTime);
+            cg.gain.setValueAtTime(0.06 + Math.random() * 0.06, ctx.currentTime);
+            cg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.035);
+            osc.connect(cg); cg.connect(modeGain);
+            osc.start(); osc.stop(ctx.currentTime + 0.04);
+          }
+        }, 280);
+
+        ambientCleanupFn = () => {
+          clearInterval(crackleTimer);
+          try { src.stop(); } catch (e) {}
+          modeGain.disconnect();
+        };
+      } else if (mode === "rain") {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, "pink", 3);
+        src.loop = true;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 950;
+        bp.Q.value = 0.6;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 2600;
+        const g = ctx.createGain();
+        g.gain.value = 0.52;
+        src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(modeGain);
+        src.start();
+
+        ambientCleanupFn = () => {
+          try { src.stop(); } catch (e) {}
+          modeGain.disconnect();
+        };
+      } else if (mode === "lofi") {
+        // Warm Fmaj7 - Em7 - Dm7 - Cmaj7 chord loop at ~70 BPM
+        const chords = [
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [164.81, 196.00, 246.94, 293.66], // Em7
+          [146.83, 174.61, 220.00, 261.63], // Dm7
+          [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ];
+        let chordIdx = 0;
+
+        // Subtle vinyl bed
+        const vinyl = ctx.createBufferSource();
+        vinyl.buffer = createNoiseBuffer(ctx, "pink", 2);
+        vinyl.loop = true;
+        const vFilter = ctx.createBiquadFilter();
+        vFilter.type = "bandpass";
+        vFilter.frequency.value = 1800;
+        const vGain = ctx.createGain();
+        vGain.gain.value = 0.04;
+        vinyl.connect(vFilter); vFilter.connect(vGain); vGain.connect(modeGain);
+        vinyl.start();
+
+        function playChord() {
+          if (ambientMode !== "lofi") return;
+          const now = ctx.currentTime;
+          const notes = chords[chordIdx % chords.length];
+          notes.forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const lp = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            lp.type = "lowpass";
+            lp.frequency.value = 780;
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(0.11, now + 0.25);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 3.2);
+            osc.connect(lp); lp.connect(g); g.connect(modeGain);
+            osc.start(now); osc.stop(now + 3.3);
+          });
+          chordIdx++;
+        }
+
+        playChord();
+        const lofiTimer = setInterval(playChord, 3400);
+
+        ambientCleanupFn = () => {
+          clearInterval(lofiTimer);
+          try { vinyl.stop(); } catch (e) {}
+          modeGain.disconnect();
+        };
+      }
+    };
+
+    function updateAmbientButtonsUI() {
+      const iconMap = { off: "🔇", fire: "🔥", rain: "🌧️", lofi: "🎵" };
+      const labelMap = { off: "เสียง", fire: "กองไฟ", rain: "ฝนตก", lofi: "Lo-fi" };
+      document.getElementById("audio-btn-icon").textContent = iconMap[ambientMode] || "🔇";
+      document.getElementById("audio-btn-label").textContent = labelMap[ambientMode] || "เสียง";
+
+      ["off", "fire", "rain", "lofi"].forEach((m) => {
+        const el = document.getElementById(`amb-${m}`);
+        if (m === ambientMode) {
+          el.className = "amb-btn py-2 px-1 rounded-xl border border-sparkGold bg-sparkGold/20 text-sparkGold text-[11px] font-bold flex flex-col items-center gap-0.5 transition";
+        } else {
+          el.className = "amb-btn py-2 px-1 rounded-xl border border-white/15 bg-white/5 text-white/75 text-[11px] font-semibold flex flex-col items-center gap-0.5 transition";
+        }
+      });
+    }
+
+    function playSFX(type) {
+      if (!sfxEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      try {
+        if (type === "tick") {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.045);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "firework") {
+          const len = ctx.sampleRate * 0.2;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 650 + Math.random() * 600;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+          src.start(now);
+        } else if (type === "clink") {
+          [2093, 2793.8].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.015);
+            g.gain.setValueAtTime(0.09, now + i * 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + i * 0.015); osc.stop(now + 0.38);
+          });
+        } else if (type === "nudge") {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(783.99, now + 0.07);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.26);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== NIGHT SKY & FIREWORKS CANVAS ====================
+    const skyCanvas = document.getElementById("sky-canvas");
+    const sctx = skyCanvas.getContext("2d");
+    let stars = [];
+    let particles = [];
+
+    function resizeSkyCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      skyCanvas.width = Math.floor(window.innerWidth * dpr);
+      skyCanvas.height = Math.floor(window.innerHeight * dpr);
+      skyCanvas.style.width = `${window.innerWidth}px`;
+      skyCanvas.style.height = `${window.innerHeight}px`;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      stars = Array.from({ length: 80 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight * 0.85,
+        r: Math.random() * 1.45 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.007
+      }));
+    }
+    window.addEventListener("resize", resizeSkyCanvas);
+    resizeSkyCanvas();
+
+    function spawnFirework(x, y, power = 1, silent = false) {
+      const palette = ["#F5C16C", "#FF7A59", "#5CE1E6", "#FFF5CC", "#FFA987", "#A7F3D0"];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = Math.floor(28 * power);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.18);
+        const speed = (Math.random() * 3.1 + 1.3) * power;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.014,
+          r: Math.random() * 2 + 1.1,
+          color
+        });
+      }
+      if (!silent) playSFX("firework");
+    }
+
+    function skyLoop() {
+      sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const a = 0.22 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.7;
+        sctx.fillStyle = `rgba(255, 248, 224, ${a})`;
+        sctx.beginPath();
+        sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.042;
+        p.vx *= 0.98;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        sctx.globalAlpha = p.alpha;
+        sctx.fillStyle = p.color;
+        sctx.beginPath();
+        sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.globalAlpha = 1;
+      requestAnimationFrame(skyLoop);
+    }
+    skyLoop();
+
+    // Tap anywhere on open sky to launch & sync firework
+    skyCanvas.addEventListener("pointerdown", (e) => {
+      const rx = +(e.clientX / window.innerWidth).toFixed(3);
+      const ry = +(e.clientY / window.innerHeight).toFixed(3);
+      spawnFirework(e.clientX, e.clientY, 0.95);
+      recordFireworkEvent(rx, ry);
+    });
+
+    async function recordFireworkEvent(rx, ry) {
+      const ev = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: "firework",
+        rx, ry,
+        fromSide: myProfile.side,
+        fromName: myProfile.name
+      };
+      lastProcessedEventId = ev.id;
+      await pushPatch({
+        stats: { ...roomState.stats, fireworks: (roomState.stats.fireworks || 0) + 1 },
+        lastEvent: ev
+      });
+    }
+
+    // ==================== FLYING AVATAR ACROSS STARLIGHT BRIDGE ====================
+    function animateFlyingAvatar(fromSide, avatarUrl, fallbackEmoji) {
+      const layer = document.getElementById("flying-layer");
+      const token = document.createElement("div");
+      token.className = "flying-token";
+      if (avatarUrl) {
+        token.innerHTML = `<img src="${avatarUrl}" class="w-full h-full object-cover" />`;
+      } else {
+        token.textContent = fallbackEmoji || (fromSide === "a" ? "😄" : "😜");
+      }
+      layer.appendChild(token);
+
+      const startX = fromSide === "a" ? 20 : 80;
+      const endX = fromSide === "a" ? 80 : 20;
+      const duration = 880;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const x = startX + (endX - startX) * t;
+        // Parabolic arc above the houses
+        const y = 70 - Math.sin(t * Math.PI) * 48;
+        const rot = (fromSide === "a" ? 360 : -360) * t;
+        const scale = 0.85 + Math.sin(t * Math.PI) * 0.4;
+
+        token.style.left = `${x}%`;
+        token.style.top = `${y}%`;
+        token.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(${scale})`;
+        token.style.opacity = t > 0.88 ? String((1 - t) / 0.12) : "1";
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          token.remove();
+          // Mini spark burst at target house
+          const stageRect = document.getElementById("houses-stage").getBoundingClientRect();
+          const burstX = stageRect.left + stageRect.width * (endX / 100);
+          const burstY = stageRect.top + stageRect.height * 0.6;
+          spawnFirework(burstX, burstY, 0.55, true);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function showClinkCenter() {
+      const overlay = document.getElementById("clink-overlay");
+      const l = document.getElementById("clink-emoji-l");
+      const r = document.getElementById("clink-emoji-r");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+      l.classList.remove("anim-clink-l");
+      r.classList.remove("anim-clink-r");
+      void l.offsetWidth;
+      l.classList.add("anim-clink-l");
+      r.classList.add("anim-clink-r");
+      playSFX("clink");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }, 1180);
+    }
+
+    // ==================== COUNTDOWN ENGINE ====================
+    function updateCountdown() {
+      const nowMs = Date.now();
+      const d = new Date(nowMs);
+      document.getElementById("th-clock").textContent =
+        `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")} น.`;
+
+      const targetMs = isPreviewMode ? previewTargetMs : new Date(TARGET_ISO).getTime();
+      const diff = targetMs - nowMs;
+
+      const grid = document.getElementById("countdown-grid");
+      const finalBox = document.getElementById("final-10s-box");
+      const hnyBanner = document.getElementById("hny-banner");
+      const receiptBtn = document.getElementById("open-receipt-btn");
+
+      if (diff <= 0) {
+        grid.classList.add("hidden");
+        finalBox.classList.add("hidden");
+        hnyBanner.classList.remove("hidden");
+        receiptBtn.classList.add("receipt-glow");
+
+        if (!hasTriggeredMidnight) {
+          hasTriggeredMidnight = true;
+          runMidnightFinale();
+        }
+        return;
+      }
+
+      hnyBanner.classList.add("hidden");
+      receiptBtn.classList.remove("receipt-glow");
+      const totalSec = Math.ceil(diff / 1000);
+
+      if (totalSec <= 10) {
+        grid.classList.add("hidden");
+        finalBox.classList.remove("hidden");
+        document.getElementById("final-10s-num").textContent = totalSec;
+        if (lastTickSec !== totalSec) {
+          lastTickSec = totalSec;
+          playSFX("tick");
+        }
+      } else {
+        grid.classList.remove("hidden");
+        finalBox.classList.add("hidden");
+        document.getElementById("cd-days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      }
+    }
+
+    function runMidnightFinale() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 120,
+          spread: 95,
+          origin: { y: 0.55 },
+          colors: ["#F5C16C", "#FF7A59", "#5CE1E6", "#FFFFFF"]
+        });
+      }
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          spawnFirework(
+            Math.random() * window.innerWidth * 0.7 + window.innerWidth * 0.15,
+            Math.random() * window.innerHeight * 0.35 + 70,
+            1.25
+          );
+        }, i * 360);
+      }
+      if (finaleInterval) clearInterval(finaleInterval);
+      finaleInterval = setInterval(() => {
+        if (!hasTriggeredMidnight) { clearInterval(finaleInterval); return; }
+        spawnFirework(
+          Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1,
+          Math.random() * window.innerHeight * 0.4 + 60,
+          0.95
+        );
+      }, 2100);
+      showToast("🎉 HAPPY NEW YEAR 2027! กดเปิดใบเสร็จได้เลย", "gold");
+    }
+
+    window.togglePreviewMode = function () {
+      isPreviewMode = !isPreviewMode;
+      hasTriggeredMidnight = false;
+      lastTickSec = -1;
+      if (finaleInterval) clearInterval(finaleInterval);
+
+      const btn = document.getElementById("preview-toggle-btn");
+      const text = document.getElementById("preview-btn-text");
+      if (isPreviewMode) {
+        previewTargetMs = Date.now() + 10500;
+        text.textContent = "เวลาจริง";
+        btn.classList.add("border-sparkGold", "text-sparkGold");
+        showToast("🧪 เริ่มเทสต์ 10 วิสุดท้าย!", "cyan");
+      } else {
+        text.textContent = "Preview";
+        btn.classList.remove("border-sparkGold", "text-sparkGold");
+        showToast("กลับสู่เวลาเคาท์ดาวน์จริงแล้ว", "gold");
+      }
+      updateCountdown();
+    };
+
+    // ==================== ROOF MESSAGES ====================
+    function bounceRoof(side) {
+      const el = document.getElementById(`roof-sign-${side}`);
+      if (!el) return;
+      el.classList.remove("roof-pop");
+      void el.offsetWidth;
+      el.classList.add("roof-pop");
+    }
+
+    window.quickSetRoof = async function (msg) {
+      document.getElementById("roof-input").value = msg;
+      await applyRoofMessage(msg);
+    };
+
+    window.submitRoofMessage = async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("roof-input");
+      const val = input.value.trim();
+      if (!val) return;
+      await applyRoofMessage(val.slice(0, 45));
+      input.value = "";
+    };
+
+    async function applyRoofMessage(text) {
+      const side = myProfile.side;
+      const ev = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: "roof",
+        fromSide: side,
+        fromName: myProfile.name,
+        text
+      };
+      lastProcessedEventId = ev.id;
+      bounceRoof(side);
+      playSFX("nudge");
+
+      const patch = {
+        houses: {
+          [side]: {
+            name: myProfile.name,
+            roofMsg: text,
+            roofUpdatedAt: Date.now(),
+            lastSeen: Date.now()
+          }
+        },
+        stats: { ...roomState.stats, roofUpdates: (roomState.stats.roofUpdates || 0) + 1 },
+        activityLog: appendLog(`🏠 ${myProfile.name}: "${text}"`),
+        lastEvent: ev
+      };
+      await pushPatch(patch);
+      showToast("แปะป้ายบนหลังคาบ้านแล้ว!", "gold");
+    }
+
+    window.nudgeRoofSign = async function (side) {
+      bounceRoof(side);
+      playSFX("nudge");
+      if (side !== myProfile.side) {
+        const msg = `สะกิดป้ายบ้าน ${roomState.houses[side].name}`;
+        await pushPatch({ activityLog: appendLog(`👆 ${myProfile.name} ${msg}`) });
+        showToast(`ส่งเสียงเคาะป้ายแล้ว!`, "cyan");
+      }
+    };
+
+    // ==================== FUNNY FACE PHOTO UPLOAD & COMPRESSION ====================
+    window.handleWindowTap = function (side) {
+      if (side === myProfile.side) {
+        triggerAvatarUpload();
+      } else {
+        showToast(`แตะหน้าต่างบ้านตัวเอง (${myProfile.side === "a" ? "ฝั่งซ้าย" : "ฝั่งขวา"}) เพื่อเปลี่ยนรูปครับ`, "cyan");
+      }
+    };
+
+    window.triggerAvatarUpload = function () {
+      document.getElementById("avatar-file-input").click();
+    };
+
+    window.handleAvatarFileSelect = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          // Compress & center-crop to max 160x160 JPEG 0.65 (~6-15 KB)
+          const size = 160;
+          const off = document.createElement("canvas");
+          off.width = size;
+          off.height = size;
+          const ctx = off.getContext("2d");
+
+          const minDim = Math.min(img.width, img.height);
+          const sx = (img.width - minDim) / 2;
+          const sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+
+          const dataUrl = off.toDataURL("image/jpeg", 0.65);
+          const side = myProfile.side;
+          await pushPatch({
+            houses: {
+              [side]: {
+                avatarDataUrl: dataUrl,
+                lastSeen: Date.now()
+              }
+            },
+            activityLog: appendLog(`📸 ${myProfile.name} อัปโหลดรูปหน้าใหม่เข้าหน้าต่างบ้าน`)
+          });
+          showToast("อัปโหลดรูปหน้าทะเล้นเรียบร้อย!", "gold");
+          e.target.value = "";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeMyAvatar = async function () {
+      const side = myProfile.side;
+      await pushPatch({
+        houses: {
+          [side]: { avatarDataUrl: "", lastSeen: Date.now() }
+        }
+      });
+      showToast("ลบรูปเรียบร้อย กลับเป็นอิโมจิเดิมแล้ว", "cyan");
+    };
+
+    // ==================== TAB 1: CLINK & FIREWORK ACTIONS ====================
+    window.triggerClinkAction = async function (kind) {
+      const side = myProfile.side;
+      const myHouse = roomState.houses[side] || {};
+      const ev = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: kind,
+        fromSide: side,
+        fromName: myProfile.name,
+        avatar: myHouse.avatarDataUrl || ""
+      };
+      lastProcessedEventId = ev.id;
+
+      animateFlyingAvatar(side, myHouse.avatarDataUrl, side === "a" ? "😄" : "😜");
+      if (kind === "clink") showClinkCenter();
+      else playSFX("nudge");
+
+      const logText = kind === "clink"
+        ? `🥂 ${myProfile.name} ชนแก้วข้ามจังหวัด`
+        : `🤪 ${myProfile.name} ส่งรูปหน้าลอยข้ามสะพาน`;
+
+      await pushPatch({
+        stats: { ...roomState.stats, clinks: (roomState.stats.clinks || 0) + 1 },
+        activityLog: appendLog(logText),
+        lastEvent: ev
+      });
+    };
+
+    window.triggerFireworkPair = async function () {
+      const rx = +(0.25 + Math.random() * 0.5).toFixed(3);
+      const ry = +(0.18 + Math.random() * 0.25).toFixed(3);
+      spawnFirework(window.innerWidth * rx, window.innerHeight * ry, 1.15);
+      setTimeout(() => spawnFirework(window.innerWidth * (1 - rx), window.innerHeight * (ry + 0.06), 1.05), 220);
+
+      const ev = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: "firework",
+        rx, ry,
+        fromSide: myProfile.side,
+        fromName: myProfile.name
+      };
+      lastProcessedEventId = ev.id;
+      await pushPatch({
+        stats: { ...roomState.stats, fireworks: (roomState.stats.fireworks || 0) + 2 },
+        activityLog: appendLog(`🎆 ${myProfile.name} จุดพลุคู่ขึ้นฟ้า!`),
+        lastEvent: ev
+      });
+    };
+
+    function appendLog(text) {
+      const entry = { text, at: Date.now() };
+      return [entry, ...(roomState.activityLog || [])].slice(0, 12);
+    }
+
+    // ==================== TAB 2: RPS BEST OF 3 ====================
+    window.toggleRpsBotMode = async function () {
+      const nextMode = roomState.rps.mode === "bot" ? "duo" : "bot";
+      await pushPatch({
+        rps: {
+          mode: nextMode,
+          lastResultText: nextMode === "bot" ? "โหมดเล่นกับบอท: กดเลือกได้เลย" : "โหมด 2 คน: รออีกฝั่งกดเลือกพร้อมกัน"
+        }
+      });
+    };
+
+    window.playRps = async function (choice) {
+      playSFX("nudge");
+      const rps = { ...roomState.rps };
+      const mySide = myProfile.side;
+      const otherSide = mySide === "a" ? "b" : "a";
+
+      rps[`${mySide}Choice`] = choice;
+
+      // In bot mode, instantly pick opponent move
+      if (rps.mode === "bot") {
+        const keys = ["rock", "paper", "scissors"];
+        rps[`${otherSide}Choice`] = keys[Math.floor(Math.random() * 3)];
+      }
+
+      // Resolve round if both sides picked
+      if (rps.aChoice && rps.bChoice) {
+        const aPick = rps.aChoice;
+        const bPick = rps.bChoice;
+        let roundMsg = "";
+
+        if (aPick === bPick) {
+          roundMsg = `เสมอ! (${RPS_MAP[aPick].emoji} ชน ${RPS_MAP[bPick].emoji}) ลองอีกรอบ`;
+        } else if (RPS_MAP[aPick].beats === bPick) {
+          rps.aWins = (rps.aWins || 0) + 1;
+          roundMsg = `${roomState.houses.a.name} ชนะรอบนี้!`;
+        } else {
+          rps.bWins = (rps.bWins || 0) + 1;
+          roundMsg = `${roomState.houses.b.name} ชนะรอบนี้!`;
+        }
+
+        rps.rounds = (rps.rounds || 0) + 1;
+        if (rps.aWins >= 2) {
+          rps.champion = `${roomState.houses.a.name} (${rps.aWins}-${rps.bWins})`;
+          roundMsg = `🏆 ${roomState.houses.a.name} คว้าตั๋วกินฟรีมื้อแรก 2027!`;
+          playSFX("clink");
+        } else if (rps.bWins >= 2) {
+          rps.champion = `${roomState.houses.b.name} (${rps.bWins}-${rps.aWins})`;
+          roundMsg = `🏆 ${roomState.houses.b.name} คว้าตั๋วกินฟรีมื้อแรก 2027!`;
+          playSFX("clink");
+        }
+
+        rps.lastResultText = roundMsg;
+        await pushPatch({
+          rps,
+          activityLog: appendLog(`✊ เป่ายิ้งฉุบ: ${roundMsg}`)
+        });
+      } else {
+        rps.lastResultText = `${myProfile.name} เลือกแล้ว! รออีกฝั่งกด...`;
+        await pushPatch({ rps });
+      }
+    };
+
+    window.resetRpsMatch = async function () {
+      await pushPatch({
+        rps: {
+          aChoice: "", bChoice: "", aWins: 0, bWins: 0,
+          rounds: 0, champion: "", mode: roomState.rps.mode,
+          lastResultText: "เริ่มใหม่แล้ว! เลือกค้อน / กรรไกร / กระดาษ",
+          roundId: (roomState.rps.roundId || 1) + 1
+        }
+      });
+    };
+
+    // ==================== TAB 3: GACHA & NOTES ====================
+    function getGachaPool() {
+      const custom = Array.isArray(roomState.gacha.customPlans) ? roomState.gacha.customPlans : [];
+      return [...DEFAULT_GACHA_PLANS, ...custom];
+    }
+
+    window.spinGacha = function () {
+      const pool = getGachaPool();
+      const btn = document.getElementById("gacha-spin-btn");
+      const out = document.getElementById("gacha-result-text");
+      btn.disabled = true;
+
+      let step = 0;
+      const timer = setInterval(async () => {
+        out.textContent = pool[Math.floor(Math.random() * pool.length)];
+        playSFX("tick");
+        step++;
+        if (step >= 8) {
+          clearInterval(timer);
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          btn.disabled = false;
+          playSFX("clink");
+          await pushPatch({
+            gacha: {
+              ...roomState.gacha,
+              lastPlan: picked,
+              drawnBy: myProfile.name,
+              drawnAt: Date.now()
+            },
+            activityLog: appendLog(`🎰 ${myProfile.name} สุ่มได้แพลน: "${picked}"`)
+          });
+        }
+      }, 85);
+    };
+
+    window.addGachaPlan = async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("gacha-add-input");
+      const val = input.value.trim();
+      if (!val) return;
+      const nextCustom = [...(roomState.gacha.customPlans || []), val].slice(-20);
+      input.value = "";
+      await pushPatch({ gacha: { ...roomState.gacha, customPlans: nextCustom } });
+      showToast(`เพิ่ม "${val}" เข้าตู้กาชาแล้ว!`, "gold");
+    };
+
+    window.fillNoteTone = function (tone) {
+      document.getElementById("note-input").value = NOTE_TONES[tone] || "";
+    };
+
+    window.submitNote = async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("note-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const newNote = {
+        author: myProfile.name,
+        side: myProfile.side,
+        text,
+        at: Date.now()
+      };
+      const nextNotes = [...(roomState.notes || []), newNote].slice(-20);
+      input.value = "";
+      playSFX("nudge");
+      await pushPatch({ notes: nextNotes });
+      showToast("แปะโน้ตข้ามปีเรียบร้อย!", "gold");
+    };
+
+    // ==================== 2027 RECEIPT PNG GENERATOR ====================
+    window.openReceiptModal = async function () {
+      const modal = document.getElementById("receipt-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      await renderReceiptPNG();
+    };
+
+    window.closeReceiptModal = function () {
+      const modal = document.getElementById("receipt-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    function loadImageAsync(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawCircularAvatar(ctx, img, fallbackEmoji, cx, cy, radius, strokeColor) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = "#18234C";
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = strokeColor;
+      ctx.stroke();
+      ctx.clip();
+
+      if (img) {
+        ctx.drawImage(img, cx - radius, cy - radius, radius * 2, radius * 2);
+      } else {
+        ctx.font = `${Math.floor(radius * 0.95)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fallbackEmoji, cx, cy + 4);
+      }
+      ctx.restore();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+      const str = String(text || "-");
+      const chars = Array.from(str);
+      let line = "";
+      let lines = [];
+      for (const ch of chars) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = ch;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+      return lines.length * lineHeight;
+    }
+
+    async function renderReceiptPNG() {
+      try { await document.fonts.ready; } catch (e) {}
+
+      const c = document.getElementById("receipt-canvas");
+      const ctx = c.getContext("2d");
+      const W = 720, H = 1240;
+
+      // 1. IG Story Midnight Backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#192452");
+      bg.addColorStop(0.5, "#0B1024");
+      bg.addColorStop(1, "#060913");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative tiny stars on backdrop
+      for (let i = 0; i < 60; i++) {
+        ctx.fillStyle = `rgba(255,244,210,${Math.random() * 0.65 + 0.15})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2 + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Thermal Paper Receipt Body with Jagged Top/Bottom Edges
+      const px = 62, py = 74, pw = W - 124, ph = H - 148;
+      ctx.save();
+      ctx.fillStyle = "#FCF8F0";
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+
+      ctx.beginPath();
+      const zig = 16;
+      ctx.moveTo(px, py);
+      for (let x = px; x < px + pw; x += zig) {
+        ctx.lineTo(x + zig / 2, py + 12);
+        ctx.lineTo(x + zig, py);
+      }
+      ctx.lineTo(px + pw, py + ph);
+      for (let x = px + pw; x > px; x -= zig) {
+        ctx.lineTo(x - zig / 2, py + ph - 12);
+        ctx.lineTo(x - zig, py + ph);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const cx = W / 2;
+      const ink = "#1A1E2E";
+      const muted = "#646B82";
+      ctx.textAlign = "center";
+
+      // Header
+      ctx.fillStyle = ink;
+      ctx.font = 'bold 42px "Space Mono", monospace';
+      ctx.fillText("RECEIPT #2027", cx, py + 76);
+
+      ctx.font = '600 26px "Kanit", "IBM Plex Sans Thai", sans-serif';
+      ctx.fillStyle = "#D96B43";
+      ctx.fillText("คืนข้ามปีคนละบ้าน", cx, py + 114);
+
+      ctx.font = '400 18px "Space Mono", monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText(`ROOM: ${myProfile.roomCode}  •  01 JAN 2027 00:00`, cx, py + 148);
+
+      // Dashed divider
+      function drawDash(yPos) {
+        ctx.save();
+        ctx.strokeStyle = "#C9C3B5";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(px + 34, yPos);
+        ctx.lineTo(px + pw - 34, yPos);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawDash(py + 174);
+
+      // Both Funny Face Avatars + Names
+      const [imgA, imgB] = await Promise.all([
+        loadImageAsync(roomState.houses.a.avatarDataUrl),
+        loadImageAsync(roomState.houses.b.avatarDataUrl)
+      ]);
+      drawCircularAvatar(ctx, imgA, "😄", cx - 108, py + 244, 48, "#5CE1E6");
+      drawCircularAvatar(ctx, imgB, "😜", cx + 108, py + 244, 48, "#FF7A59");
+
+      ctx.fillStyle = ink;
+      ctx.font = 'bold 30px "Space Mono", monospace';
+      ctx.fillText("×", cx, py + 254);
+
+      ctx.font = '600 20px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(roomState.houses.a.name.slice(0, 14), cx - 108, py + 318);
+      ctx.fillText(roomState.houses.b.name.slice(0, 14), cx + 108, py + 318);
+
+      drawDash(py + 344);
+
+      // Roof Messages Snapshot
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted;
+      ctx.font = '600 17px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText("ป้ายบนหลังคา (ล่าสุด):", px + 36, py + 378);
+
+      ctx.fillStyle = ink;
+      ctx.font = '500 20px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(`• ${roomState.houses.a.name}: "${roomState.houses.a.roofMsg || "-"}"`, px + 36, py + 412);
+      ctx.fillText(`• ${roomState.houses.b.name}: "${roomState.houses.b.roofMsg || "-"}"`, px + 36, py + 444);
+
+      drawDash(py + 472);
+
+      // Itemized Stats Table
+      const items = [
+        ["กดชนแก้ว & สะกิด", `${roomState.stats.clinks || 0} ครั้ง`],
+        ["จุดพลุขึ้นฟ้า", `${roomState.stats.fireworks || 0} ลูก`],
+        ["แปะข้อความหลังคา", `${roomState.stats.roofUpdates || 0} ครั้ง`],
+        ["แชมป์เป่ายิ้งฉุบ 2027", roomState.rps.champion || "ยังไม่มีผู้ชนะ"],
+      ];
+
+      let iy = py + 516;
+      items.forEach(([label, val]) => {
+        ctx.textAlign = "left";
+        ctx.fillStyle = ink;
+        ctx.font = '500 22px "IBM Plex Sans Thai", sans-serif';
+        ctx.fillText(label, px + 36, iy);
+
+        ctx.textAlign = "right";
+        ctx.font = 'bold 22px "Space Mono", "IBM Plex Sans Thai", monospace';
+        ctx.fillText(String(val), px + pw - 36, iy);
+        iy += 48;
+      });
+
+      // Gacha plan row
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted;
+      ctx.font = '600 17px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText("แพลนกาชาที่สุ่มได้:", px + 36, iy + 8);
+      ctx.fillStyle = ink;
+      ctx.font = '600 22px "IBM Plex Sans Thai", sans-serif';
+      wrapText(ctx, roomState.gacha.lastPlan || "ยังไม่ได้สุ่มแพลน", px + 36, iy + 38, pw - 72, 28, 2);
+
+      // Tonight's Soundtrack line (if shared song added)
+      const sharedSong = roomState.music;
+      const soundtrackLabel = sharedSong
+        ? `${sharedSong.title} (${getProviderLabel(sharedSong.provider)})`
+        : "ไม่ได้เปิดเพลงพื้นหลัง";
+      ctx.fillStyle = muted;
+      ctx.font = '600 17px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText("เพลงประกอบคืนนี้:", px + 36, iy + 96);
+      ctx.fillStyle = "#D96B43";
+      ctx.font = '600 19px "IBM Plex Sans Thai", sans-serif';
+      wrapText(ctx, soundtrackLabel, px + 36, iy + 124, pw - 72, 24, 1);
+
+      // Latest note snippet
+      const lastNote = roomState.notes && roomState.notes.length > 0 ? roomState.notes[roomState.notes.length - 1] : null;
+      ctx.fillStyle = muted;
+      ctx.font = '600 17px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText("โน้ตเด็ดข้ามปี:", px + 36, iy + 162);
+      ctx.fillStyle = ink;
+      ctx.font = '500 20px "IBM Plex Sans Thai", sans-serif';
+      wrapText(ctx, lastNote ? `"${lastNote.text}" — ${lastNote.author}` : "ยังไม่มีโน้ตข้ามปี", px + 36, iy + 192, pw - 72, 26, 2);
+
+      drawDash(py + 820);
+
+      // Fun Total Line
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0F172A";
+      ctx.font = 'bold 25px "Kanit", "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText("TOTAL: ผ่านปี 2026 ไปด้วยกัน 100%", cx, py + 868);
+      ctx.fillStyle = "#D96B43";
+      ctx.font = 'bold 17px "Space Mono", monospace';
+      ctx.fillText("(NO REFUND • NO EXCHANGE)", cx, py + 898);
+
+      // Fake Retro Barcode
+      const bxStart = cx - 180;
+      const by = py + 932;
+      ctx.fillStyle = ink;
+      let bx = bxStart;
+      let seed = 20270101;
+      while (bx < cx + 180) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const barW = (seed % 4) + 2;
+        const gapW = ((seed >> 3) % 4) + 2;
+        if ((seed & 1) === 0) ctx.fillRect(bx, by, barW, 66);
+        bx += barW + gapW;
+      }
+
+      ctx.fillStyle = muted;
+      ctx.font = '400 14px "Space Mono", monospace';
+      ctx.fillText(`ISSUED ${new Date().toLocaleString("th-TH")}`, cx, py + 1028);
+
+      latestReceiptDataUrl = c.toDataURL("image/png");
+      document.getElementById("receipt-preview-img").src = latestReceiptDataUrl;
+    }
+
+    window.downloadReceiptPNG = function () {
+      if (!latestReceiptDataUrl) return;
+      const a = document.createElement("a");
+      a.href = latestReceiptDataUrl;
+      a.download = "receipt-2027-newyear.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("บันทึกรูป receipt-2027-newyear.png แล้ว!", "gold");
+    };
+
+    window.shareReceiptPNG = async function () {
+      if (!latestReceiptDataUrl) return;
+      try {
+        const res = await fetch(latestReceiptDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], "receipt-2027-newyear.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "ใบเสร็จข้ามปี 2027",
+            text: `ใบเสร็จคืนข้ามปี 2027 ห้อง ${myProfile.roomCode}`,
+            files: [file]
+          });
+          return;
+        }
+      } catch (e) {}
+      downloadReceiptPNG();
+    };
+
+    // ==================== RENDER ALL UI ====================
+    function renderAll() {
+      document.getElementById("header-room-code").textContent = myProfile.roomCode;
+
+      ["a", "b"].forEach((s) => {
+        const h = roomState.houses[s] || {};
+        document.getElementById(`house-name-${s}`).textContent = h.name || (s === "a" ? "ฝั่งซ้าย" : "ฝั่งขวา");
+        document.getElementById(`roof-msg-${s}`).textContent = h.roofMsg || "...";
+
+        const meBadge = document.getElementById(`me-badge-${s}`);
+        meBadge.classList.toggle("hidden", myProfile.side !== s);
+
+        const dot = document.getElementById(`online-dot-${s}`);
+        dot.className = h.lastSeen ? (s === "a" ? "w-1.5 h-1.5 rounded-full bg-softCyan shadow-[0_0_6px_#5CE1E6]" : "w-1.5 h-1.5 rounded-full bg-warmCoral shadow-[0_0_6px_#FF7A59]") : "w-1.5 h-1.5 rounded-full bg-white/30";
+
+        // Window avatar
+        const imgEl = document.getElementById(`window-img-${s}`);
+        const emoEl = document.getElementById(`window-emoji-${s}`);
+        const gachaAva = document.getElementById(`gacha-ava-${s}`);
+        if (h.avatarDataUrl) {
+          imgEl.src = h.avatarDataUrl;
+          imgEl.classList.remove("hidden");
+          emoEl.classList.add("hidden");
+          gachaAva.innerHTML = `<img src="${h.avatarDataUrl}" class="w-full h-full object-cover" />`;
+        } else {
+          imgEl.classList.add("hidden");
+          emoEl.classList.remove("hidden");
+          gachaAva.textContent = s === "a" ? "😄" : "😜";
+        }
+      });
+
+      // Toggle remove avatar button if my house has a photo
+      const myHouse = roomState.houses[myProfile.side] || {};
+      document.getElementById("remove-avatar-btn").classList.toggle("hidden", !myHouse.avatarDataUrl);
+
+      // Stats
+      document.getElementById("stat-clinks").textContent = roomState.stats.clinks || 0;
+      document.getElementById("stat-fireworks").textContent = roomState.stats.fireworks || 0;
+      document.getElementById("stat-roofs").textContent = roomState.stats.roofUpdates || 0;
+
+      // Activity Log
+      const logBox = document.getElementById("activity-log");
+      const logs = Array.isArray(roomState.activityLog) ? roomState.activityLog : [];
+      if (logs.length === 0) {
+        logBox.innerHTML = `<div class="text-center text-xs text-white/40 py-2">ยังไม่มีความเคลื่อนไหว กดชนแก้วเลย!</div>`;
+      } else {
+        logBox.innerHTML = logs.map(item => `
+          <div class="bg-midnight/50 border border-white/8 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-white/90 truncate">${escapeHTML(item.text)}</span>
+            <span class="text-[9px] text-white/40 font-mono shrink-0">${formatTime(item.at)}</span>
+          </div>
+        `).join("");
+      }
+
+      // RPS
+      const rps = roomState.rps || {};
+      document.getElementById("rps-name-a").textContent = roomState.houses.a.name;
+      document.getElementById("rps-name-b").textContent = roomState.houses.b.name;
+      document.getElementById("rps-score-a").textContent = rps.aWins || 0;
+      document.getElementById("rps-score-b").textContent = rps.bWins || 0;
+      document.getElementById("rps-round-label").textContent = `รอบ ${(rps.rounds || 0) + 1}`;
+      document.getElementById("rps-pick-a").textContent = rps.aChoice ? RPS_MAP[rps.aChoice].emoji : "❓";
+      document.getElementById("rps-pick-b").textContent = rps.bChoice ? RPS_MAP[rps.bChoice].emoji : "❓";
+      document.getElementById("rps-result-banner").textContent = rps.lastResultText || "เลือกค้อน / กรรไกร / กระดาษ ได้เลย!";
+      document.getElementById("rps-mode-badge").textContent = rps.mode === "bot" ? "โหมด: กับบอท" : "โหมด: 2 คน";
+
+      // Gacha
+      if (roomState.gacha && roomState.gacha.lastPlan) {
+        document.getElementById("gacha-result-text").textContent = `🎯 ${roomState.gacha.lastPlan}`;
+        document.getElementById("gacha-result-meta").textContent = `สุ่มโดย ${roomState.gacha.drawnBy || "ฉัน"} • ${formatTime(roomState.gacha.drawnAt)}`;
+      }
+
+      // Shared Background Music (skip overwrite if user is currently playing a local-only MP3)
+      if (!isLocalAudioActive) {
+        syncMusicPlayerUI(roomState.music);
+      }
+
+      // Notes
+      const notesEl = document.getElementById("notes-list");
+      const notes = Array.isArray(roomState.notes) ? roomState.notes : [];
+      if (notes.length === 0) {
+        notesEl.innerHTML = `<div class="text-center text-xs text-white/40 py-2">ยังไม่มีโน้ตข้ามปี</div>`;
+      } else {
+        notesEl.innerHTML = [...notes].reverse().map(n => `
+          <div class="bg-midnight/60 border border-white/10 rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-[10px] mb-0.5">
+              <span class="font-bold ${n.side === "a" ? "text-softCyan" : "text-warmCoral"}">${escapeHTML(n.author)}</span>
+              <span class="text-white/40 font-mono">${formatTime(n.at)}</span>
+            </div>
+            <p class="text-xs text-white/90 leading-snug">${escapeHTML(n.text)}</p>
+          </div>
+        `).join("");
+      }
+
+      // Handle incoming live partner events
+      const ev = roomState.lastEvent;
+      if (ev && ev.id && ev.id !== lastProcessedEventId) {
+        const isFirst = lastProcessedEventId === null;
+        lastProcessedEventId = ev.id;
+        if (!isFirst) {
+          if (ev.type === "firework") {
+            spawnFirework((ev.rx || 0.5) * window.innerWidth, (ev.ry || 0.3) * window.innerHeight, 1.05);
+            showToast(`🎆 ${ev.fromName} จุดพลุขึ้นฟ้า!`, "gold");
+          } else if (ev.type === "clink" || ev.type === "face") {
+            animateFlyingAvatar(ev.fromSide, ev.avatar, ev.fromSide === "a" ? "😄" : "😜");
+            if (ev.type === "clink") showClinkCenter();
+            showToast(`${ev.type === "clink" ? "🥂" : "🤪"} ${ev.fromName} ส่งสัญญาณข้ามสะพาน!`, "cyan");
+          } else if (ev.type === "roof") {
+            bounceRoof(ev.fromSide);
+            playSFX("nudge");
+            showToast(`🏠 ${ev.fromName} เปลี่ยนป้าย: "${ev.text}"`, "coral");
+          }
+        }
+      }
+    }
+
+    // ==================== TABS & MODALS ====================
+    window.switchTab = function (tabName) {
+      ["sync", "rps", "gacha"].forEach((t) => {
+        document.getElementById(`tab-panel-${t}`).classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          btn.className = "tab-btn py-3 px-2 text-xs font-bold border-b-2 border-sparkGold text-sparkGold bg-white/5 transition";
+        } else {
+          btn.className = "tab-btn py-3 px-2 text-xs font-bold border-b-2 border-transparent text-white/55 hover:text-white transition";
+        }
+      });
+    };
+
+    let tempSide = "a";
+    window.openRoomModal = function () {
+      document.getElementById("setup-name").value = myProfile.name;
+      document.getElementById("setup-room").value = myProfile.roomCode;
+      selectSetupSide(myProfile.side);
+      const m = document.getElementById("room-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+    window.closeRoomModal = function () {
+      const m = document.getElementById("room-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+    window.selectSetupSide = function (side) {
+      tempSide = side;
+      document.getElementById("pick-side-a").className = side === "a"
+        ? "py-2.5 rounded-xl border border-softCyan bg-softCyan/20 text-softCyan font-bold transition"
+        : "py-2.5 rounded-xl border border-white/15 bg-white/5 text-white/65 font-bold transition";
+      document.getElementById("pick-side-b").className = side === "b"
+        ? "py-2.5 rounded-xl border border-warmCoral bg-warmCoral/20 text-warmCoral font-bold transition"
+        : "py-2.5 rounded-xl border border-white/15 bg-white/5 text-white/65 font-bold transition";
+    };
+    window.randomRoomCode = function () {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "NY";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById("setup-room").value = code;
+    };
+    window.copyRoomInvite = function () {
+      const code = (document.getElementById("setup-room").value || myProfile.roomCode).toUpperCase();
+      const txt = `มาเคาท์ดาวน์ข้ามปี 2027 ด้วยกัน! เข้าห้องรหัส: ${code}`;
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`คัดลอกรหัส ${code} แล้ว ส่งให้แฟนได้เลย!`, "cyan");
+      } catch (e) {
+        showToast(`รหัสห้องของคุณคือ ${code}`, "cyan");
+      }
+      document.body.removeChild(ta);
+    };
+    window.saveRoomSetup = async function () {
+      myProfile.name = document.getElementById("setup-name").value.trim() || (tempSide === "a" ? "ฝั่งซ้าย" : "ฝั่งขวา");
+      myProfile.side = tempSide;
+      myProfile.roomCode = (document.getElementById("setup-room").value.trim() || "3M2027").toUpperCase();
+      saveProfile();
+      closeRoomModal();
+
+      if (isFirebaseLive && user) {
+        await subscribeToRoom(myProfile.roomCode);
+      } else {
+        roomState = loadLocalRoom(myProfile.roomCode);
+      }
+      await pushPatch({
+        houses: {
+          [myProfile.side]: {
+            name: myProfile.name,
+            lastSeen: Date.now()
+          }
+        }
+      });
+      showToast(`เข้าห้อง ${myProfile.roomCode} ในชื่อ "${myProfile.name}" แล้ว`, "gold");
+    };
+
+    // ==================== UTILS ====================
+    function showToast(msg, tone = "gold") {
+      const wrap = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styleMap = {
+        gold: "border-sparkGold/60 text-sparkGold",
+        cyan: "border-softCyan/60 text-softCyan",
+        coral: "border-warmCoral/60 text-warmCoral"
+      };
+      el.className = `glass-card ${styleMap[tone] || styleMap.gold} px-4 py-2 rounded-2xl text-xs font-semibold shadow-xl text-center transition-all duration-300`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 2700);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "--:--";
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    loadProfile();
+    initBroadcastChannel();
+    bindNativeAudioEvents();
+    switchTab("sync");
+    updateAmbientButtonsUI();
+    roomState = loadLocalRoom(myProfile.roomCode);
+    renderAll();
+    updateCountdown();
+    setInterval(updateCountdown, 250);
+    initFirebase();
+  </script>
+</body>
+</html>
+
